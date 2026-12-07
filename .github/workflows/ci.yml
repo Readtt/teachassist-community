@@ -9,6 +9,12 @@ jobs:
   checks:
     name: Typecheck, lint and build
     runs-on: ubuntu-latest
+    # next.config.js validates env on load (lint and build), so give it placeholders.
+    env:
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-only-placeholder-for-build-validation
+      DATABASE_URL: postgresql://localhost:5432/build
+      TA_AUTH_SECRET: ci-only-placeholder-for-build-validation
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,8 +28,3 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
-        env:
-          BETTER_AUTH_URL: http://localhost:3000
-          BETTER_AUTH_SECRET: ci-only-placeholder-for-build-validation
-          DATABASE_URL: postgresql://localhost:5432/build
-          TA_AUTH_SECRET: ci-only-placeholder-for-build-validation
