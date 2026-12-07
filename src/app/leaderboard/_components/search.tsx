@@ -12,10 +12,14 @@ export default function Search() {
 
   const [query, setQuery] = useState(urlQuery);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastPushed = useRef(urlQuery);
 
-  // Follow URL changes (Back/Forward) without clobbering what is being typed.
+  // Back/Forward (any URL change we didn't just push) cancels pending typing and shows the URL's query.
   useEffect(() => {
-    setQuery((prev) => (prev.trim() === urlQuery ? prev : urlQuery));
+    if (urlQuery === lastPushed.current) return;
+    clearTimeout(timer.current);
+    lastPushed.current = urlQuery;
+    setQuery(urlQuery);
   }, [urlQuery]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -26,11 +30,11 @@ export default function Search() {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       const trimmed = value.trim();
-      if (trimmed !== urlQuery) {
-        router.push(
-          trimmed ? `?q=${encodeURIComponent(trimmed)}` : "/leaderboard",
-        );
-      }
+      if (trimmed === lastPushed.current) return;
+      lastPushed.current = trimmed;
+      router.push(
+        trimmed ? `?q=${encodeURIComponent(trimmed)}` : "/leaderboard",
+      );
     }, 400);
   }
 

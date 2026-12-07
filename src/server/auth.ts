@@ -105,9 +105,11 @@ export const auth = betterAuth({
         const studentId = emailToStudentId(ctx.body?.email ?? "");
         const password = ctx.body?.password ?? "";
 
-        const user = await db.query.user.findFirst({
-          where: (u, { eq }) => eq(u.email, ctx.body?.email ?? ""),
-        });
+        const user = (
+          await authCtx.context.internalAdapter.findUserByEmail(
+            ctx.body?.email ?? "",
+          )
+        )?.user;
 
         if (!user)
           throw new APIError(401, {
