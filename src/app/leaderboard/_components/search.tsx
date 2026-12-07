@@ -22,7 +22,20 @@ export default function Search() {
     setQuery(urlQuery);
   }, [urlQuery]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  // Back/Forward always wins over a pending search, even when q is unchanged (e.g. pagination).
+  useEffect(() => {
+    const onPopState = () => {
+      clearTimeout(timer.current);
+      const q = new URLSearchParams(window.location.search).get("q") ?? "";
+      lastPushed.current = q;
+      setQuery(q);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      clearTimeout(timer.current);
+    };
+  }, []);
 
   // Debounce typing; only user edits push a new URL.
   function handleChange(value: string) {
