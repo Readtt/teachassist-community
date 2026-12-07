@@ -7,7 +7,7 @@ import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "~/components/ui/button";
 import { ThemeToggle } from "~/components/ui/theme-toggle";
-import { authClient, type Session } from "~/lib/auth-client";
+import { authClient } from "~/lib/auth-client";
 import { cn } from "~/lib/utils";
 import { Banner } from "./banner";
 import Logo from "./logo";
@@ -27,7 +27,7 @@ const navigationLinks = [
   },
 ] as const;
 
-export default function Navbar({ session }: { session: Session }) {
+export default function Navbar({ studentName }: { studentName: string }) {
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -99,7 +99,7 @@ export default function Navbar({ session }: { session: Session }) {
               </div>
               <div className="hidden items-center gap-4 lg:flex">
                 <p className="text-muted-foreground text-right text-sm tracking-tighter">
-                  Signed in as {session.user.name}
+                  Signed in as {studentName}
                 </p>
                 <ThemeToggle />
                 <Button
@@ -155,7 +155,7 @@ export default function Navbar({ session }: { session: Session }) {
               </div>
               <div className="flex flex-col items-center border-t pt-4">
                 <p className="text-muted-foreground mb-2 text-sm">
-                  Signed in as {session.user.name}
+                  Signed in as {studentName}
                 </p>
                 <Button
                   variant={"outline"}

@@ -71,7 +71,7 @@ export default async function Page() {
 
   return (
     <Fragment>
-      <Navbar session={session} />
+      <Navbar studentName={session.user.name} />
       <div className="container py-20">
         <div className="mb-12 text-center">
           <h2 className="mb-2 text-3xl font-bold tracking-tight">Roadmap</h2>

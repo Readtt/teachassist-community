@@ -17,7 +17,7 @@ export default async function LeaderboardLayout({
 
   return (
     <Fragment>
-      <Navbar session={session} />
+      <Navbar studentName={session.user.name} />
       <main className="container py-12">
         <Header />
         {children}

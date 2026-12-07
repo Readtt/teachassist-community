@@ -39,6 +39,7 @@ export const auth = betterAuth({
     additionalFields: {
       taPassword: {
         type: "string",
+        returned: false,
         required: true,
       },
       studentId: {

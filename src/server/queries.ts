@@ -9,52 +9,32 @@ import { auth } from "./auth";
 import { db } from "./db";
 import { course, user } from "./db/schema";
 
-export async function toggleAnonymous(code: string, school: string) {
-  try {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session)
-      throw new Error("You must be logged in to perform this action");
+export async function setCourseAnonymity(
+  code: string,
+  school: string,
+  isAnonymous: boolean,
+) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session)
+    return { error: "Sign in to change your leaderboard settings." };
+  if (typeof isAnonymous !== "boolean")
+    return { error: "Invalid privacy setting." };
 
-    const userId = session.user.id;
+  const [updated] = await db
+    .update(course)
+    .set({ isAnonymous })
+    .where(
+      and(
+        eq(course.userId, session.user.id),
+        eq(course.code, code),
+        eq(course.schoolIdentifier, school),
+      ),
+    )
+    .returning({ isAnonymous: course.isAnonymous });
 
-    const [existingCourse] = await db
-      .select()
-      .from(course)
-      .where(
-        and(
-          eq(course.code, code),
-          eq(course.userId, userId),
-          eq(course.schoolIdentifier, school),
-        ),
-      )
-      .limit(1);
-
-    if (!existingCourse)
-      throw new Error(
-        "No active course found with this code, or you are not enrolled in it. Please check the course code and your enrollment status",
-      );
-    const newAnonymousState = existingCourse.isAnonymous;
-
-    await db
-      .update(course)
-      .set({ isAnonymous: !newAnonymousState })
-      .where(and(eq(course.code, code), eq(course.userId, userId)));
-
-    return {
-      data: {
-        isAnonymous: !newAnonymousState,
-      },
-    };
-  } catch (e) {
-    if (e instanceof Error) {
-      return { error: e.message };
-    }
-
-    return {
-      error:
-        "An unexpected error occurred while trying to toggle anonymity. Please try again or contact support",
-    };
-  }
+  return updated
+    ? { data: updated }
+    : { error: "You are not enrolled in this class." };
 }
 
 // TODO: change code so that it just shows courses that have at least one active user (current code works)
@@ -144,20 +124,20 @@ export async function getRankingsData({
       whereClause = and(
         eq(course.code, code),
         eq(course.schoolIdentifier, school),
-        eq(user.isActive, true)
+        eq(user.isActive, true),
       );
       break;
     case "school":
       whereClause = and(
         like(course.code, `%${globalCode}%`),
         eq(course.schoolIdentifier, school),
-        eq(user.isActive, true)
+        eq(user.isActive, true),
       );
       break;
     case "global":
       whereClause = and(
         like(course.code, `%${globalCode}%`),
-        eq(user.isActive, true)
+        eq(user.isActive, true),
       );
       break;
   }
@@ -293,7 +273,7 @@ export async function getUserClasses() {
     throw new Error("You must be logged in to perform this action.");
 
   const courses = await db.query.course.findMany({
-    where: (model, { eq, and }) => and(eq(model.userId, session.user.id))
+    where: (model, { eq, and }) => and(eq(model.userId, session.user.id)),
   });
 
   courses.sort((a, b) => {

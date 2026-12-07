@@ -45,7 +45,7 @@ When you sign in, your Teachassist data is automatically synced and your **curre
 -   **Authentication**: [Better Auth](https://better-auth.dev/)
 -   **UI**: [Tailwind CSS](https://tailwindcss.com/) with [shadcn/ui](https://ui.shadcn.com/)
 -   **Background Jobs**: [Trigger.dev](https://trigger.dev/)
--   **Web Scraping**: [Cheerio](https://cheerio.js.org/) with [Zyte API](https://www.zyte.com/data-api/) as a proxy service.
+-   **Web Scraping**: [Cheerio](https://cheerio.js.org/) fetching Teachassist directly.
 -   **Deployment**: Frontend on [Vercel](https://vercel.com/), Background Jobs on [Trigger.dev](https://trigger.dev/).
 
 ## Getting Started
@@ -85,7 +85,6 @@ Populate the `.env` file with your credentials:
 -   `BETTER_AUTH_SECRET`: A secret string for signing auth tokens (generate one with `openssl rand -hex 32`).
 -   `BETTER_AUTH_URL`: The base URL of your local server (e.g., `http://localhost:3000`).
 -   `TA_AUTH_SECRET`: A secret string for encrypting Teachassist passwords (generate one with `openssl rand -hex 32`).
--   `ZYTE_API_KEY`: Your API key from Zyte for the web scraping proxy.
 
 ### 4. Set Up the Database
 

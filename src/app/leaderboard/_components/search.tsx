@@ -15,22 +15,29 @@ export default function Search() {
   // Debounce typing
   useEffect(() => {
     const timeout = setTimeout(() => {
-      const encoded = encodeURIComponent(query.trim());
+      const trimmed = query.trim();
       const current = searchParams.get("q") ?? "";
 
-      if (encoded !== current) {
-        router.push(encoded ? `?q=${encoded}` : "/leaderboard");
+      if (trimmed !== current) {
+        router.push(
+          trimmed ? `?q=${encodeURIComponent(trimmed)}` : "/leaderboard",
+        );
       }
     }, 400);
 
     return () => clearTimeout(timeout); // reset on new keystroke
-  }, [query]);
+  }, [query, router, searchParams]);
 
   return (
     <div className="flex w-full items-center gap-2 py-4">
       <div className="relative w-full max-w-md">
-        <SearchIcon className="text-muted-foreground absolute top-[50%] left-3 h-5 w-5 -translate-y-1/2" />
+        <SearchIcon
+          aria-hidden
+          className="text-muted-foreground absolute top-[50%] left-3 h-5 w-5 -translate-y-1/2"
+        />
         <Input
+          type="search"
+          aria-label="Search classes"
           placeholder="Search codes, classes or schools..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
