@@ -15,17 +15,16 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import type { Session } from "~/lib/auth-client";
 import type { getUserClasses } from "~/server/queries";
 import ClassCard from "./_components/class-card";
 import ClassPlaceholder from "./_components/class-placeholder";
 import { syncTAFromClient } from "./actions";
 
 export default function Home({
-  session,
+  studentName,
   userClasses,
 }: {
-  session: Session;
+  studentName: string;
   userClasses: Awaited<ReturnType<typeof getUserClasses>>;
 }) {
   const searchParams = useSearchParams();
@@ -79,7 +78,7 @@ export default function Home({
         <div className="flex flex-col gap-2">
           <h1 className="text-4xl font-semibold tracking-tight">
             Welcome back,{" "}
-            <span className="text-blue-500">{session.user.name}</span>
+            <span className="text-blue-500">{studentName}</span>
           </h1>
           <p className="text-muted-foreground">
             Here&apos;s what&apos;s happening with your account today.

@@ -8,7 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
-import { toggleAnonymousFromClient } from "../actions";
+import { setCourseAnonymityFromClient } from "../actions";
 
 export default function AnonymousSwitch({
   code,
@@ -19,23 +19,20 @@ export default function AnonymousSwitch({
   school: string;
   studentAnonymity: boolean;
 }) {
-  const [isAnonymous, setIsAnonymous] = useState<boolean>(studentAnonymity);
   const [loading, setLoading] = useState(false);
 
   const handleToggle = async (checked: boolean) => {
     setLoading(true);
 
-    const result = await toggleAnonymousFromClient(code, school);
-
-    if (result.error) {
-      toast.error(result.error);
-      setIsAnonymous(() => !checked); // Revert to previous state
-    } else {
-      setIsAnonymous(checked);
-      toast.success(`You are now ${checked ? "private" : "public"}`);
+    try {
+      const result = await setCourseAnonymityFromClient(code, school, checked);
+      if (result.error) toast.error(result.error);
+      else toast.success("Leaderboard setting saved.");
+    } catch {
+      toast.error("Could not save your leaderboard setting. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
@@ -44,7 +41,8 @@ export default function AnonymousSwitch({
         <div className="flex items-center gap-1">
           <Switch
             onCheckedChange={handleToggle}
-            checked={isAnonymous}
+            aria-label="Anonymous for this class"
+            checked={studentAnonymity}
             disabled={loading}
             className="data-[state=checked]:bg-blue-500"
           />

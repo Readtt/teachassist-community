@@ -7,7 +7,6 @@ import { headers } from "next/headers";
 import fetch from "node-fetch";
 import { v4 as uuidv4 } from "uuid";
 import type { Course, LoginTA } from "~/common/types/teachassist";
-import { env } from "~/env";
 import type { Session } from "~/lib/auth-client";
 import { decryptPassword } from "~/lib/crypto";
 import { auth } from "./auth";
@@ -15,11 +14,7 @@ import { db } from "./db";
 import { course, user } from "./db/schema";
 import { tryCatch } from "./helpers";
 
-const fetchCookie = makeFetchCookie(
-  fetch,
-  new makeFetchCookie.toughCookie.CookieJar(),
-  false,
-);
+const TA_LOGIN_URL = "https://ta.yrdsb.ca/live/index.php";
 
 export async function loginTA(
   studentId?: string,
@@ -28,42 +23,38 @@ export async function loginTA(
   if (!studentId || !password)
     throw new Error("Invalid student number or password, empty");
 
-  const URL = `https://ta.yrdsb.ca/live/index.php?username=${studentId}&password=${password}&submit=Login&subject_id=0`;
+  // One cookie jar per login so concurrent syncs never share a Teachassist session.
+  const fetchCookie = makeFetchCookie(
+    fetch,
+    new makeFetchCookie.toughCookie.CookieJar(),
+    false,
+  );
 
+  // Teachassist rejects credentials in the query string (HTTP 403), so send them as a form body.
   const loginResponse = await tryCatch(
-    fetchCookie("https://api.zyte.com/v1/extract", {
+    fetchCookie(TA_LOGIN_URL, {
       method: "POST",
       headers: {
-        "content-type": "application/json",
-        authorization: `Basic ${Buffer.from(`${env.ZYTE_API_KEY}:`).toString(
-          "base64",
-        )}`,
+        "content-type": "application/x-www-form-urlencoded",
+        "user-agent": "Mozilla/5.0 (compatible; TeachassistCommunity/1.0)",
       },
-      body: JSON.stringify({
-        url: URL,
-        httpResponseBody: true,
-        followRedirect: true,
-        httpRequestMethod: "POST",
-      }),
+      body: new URLSearchParams({
+        username: studentId,
+        password,
+        submit: "Login",
+        subject_id: "0",
+      }).toString(),
+      signal: AbortSignal.timeout(20_000),
     }),
   );
 
-  if (loginResponse.error) {
-    // 503-ish / proxy failure
+  if (loginResponse.error || !loginResponse.data.ok) {
     throw new Error("Teachassist is currently unavailable");
   }
 
-  const json = await tryCatch(loginResponse.data.json());
-  if (json.error || !(json.data as { httpResponseBody?: string })?.httpResponseBody) {
-    throw new Error("Teachassist is currently unavailable");
-  }
-
-  const html = Buffer.from((json.data as { httpResponseBody?: string }).httpResponseBody!, "base64").toString(
-    "utf8",
-  );
+  const html = await loginResponse.data.text();
 
   if (!html.includes("Student Reports")) {
-    // 401 error
     throw new Error("Invalid student number or password");
   }
 
@@ -87,30 +78,25 @@ export default async function syncTA({
   };
 }) {
   try {
-    let session: Session | null;
-    let studentId: string | null;
-    let password: string | null;
+    let userFilter;
 
     if (manualDecryptedCredentials) {
-      studentId = manualDecryptedCredentials.studentId;
-      password = manualDecryptedCredentials.password;
+      userFilter = eq(user.studentId, manualDecryptedCredentials.studentId);
     } else {
-      session =
+      const session =
         manualSession ??
         (await auth.api.getSession({ headers: await headers() }));
       if (!session)
         throw new Error("You must be logged in to perform this action.");
 
-      studentId = session.user.studentId;
-      password = decryptPassword(session.user.taPassword);
+      // Resolve by account id: only ever sync the signed-in student's own row.
+      userFilter = eq(user.id, session.user.id);
     }
 
-    const [existingUser] = await db
-      .select()
-      .from(user)
-      .where(eq(user.studentId, studentId));
+    const [existingUser] = await db.select().from(user).where(userFilter);
 
-    if (!existingUser) throw new Error("Could not find student: " + studentId);
+    if (!existingUser) throw new Error("Could not find your student account.");
+    const studentId = existingUser.studentId;
 
     const lastSynced = existingUser.lastSyncedAt;
     const now = new Date();
@@ -134,7 +120,14 @@ export default async function syncTA({
       }
     }
 
-    const payload = html ? { html } : { studentId, password };
+    const payload = html
+      ? { html }
+      : {
+          studentId,
+          password:
+            manualDecryptedCredentials?.password ??
+            decryptPassword(existingUser.taPassword),
+        };
 
     const { data: courses, error } = await tryCatch(getTAReports(payload));
     if (error) throw error;

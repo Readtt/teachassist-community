@@ -1,11 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { toggleAnonymous } from "~/server/queries";
+import { setCourseAnonymity } from "~/server/queries";
 
-export async function toggleAnonymousFromClient(code: string, school: string) {
-  const toggle = await toggleAnonymous(code, school);
-  
-  revalidatePath("/");
-  return toggle;
+export async function setCourseAnonymityFromClient(
+  code: string,
+  school: string,
+  isAnonymous: boolean,
+) {
+  const result = await setCourseAnonymity(code, school, isAnonymous);
+  if (result.data) revalidatePath("/leaderboard", "layout");
+  return result;
 }

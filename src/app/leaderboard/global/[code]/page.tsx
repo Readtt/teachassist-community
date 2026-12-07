@@ -45,11 +45,13 @@ export default async function Page({
           defaultValue="global"
           extra={{ code: classCode, school: schoolParam }}
         />
-        <AnonymousSwitch
-          code={classCode}
-          school={schoolParam}
-          studentAnonymity={data.student.isAnonymous ?? true}
-        />
+        {data.student.isAnonymous !== undefined && (
+          <AnonymousSwitch
+            code={classCode}
+            school={schoolParam}
+            studentAnonymity={data.student.isAnonymous}
+          />
+        )}
       </div>
       <Stats
         mode="global"

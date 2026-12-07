@@ -28,6 +28,15 @@ type SignInBody = {
   password: string;
 };
 
+function taLoginError(error: Error) {
+  const invalid = error.message.startsWith(
+    "Invalid student number or password",
+  );
+  return new APIError(invalid ? "UNAUTHORIZED" : "SERVICE_UNAVAILABLE", {
+    message: error.message,
+  });
+}
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -39,6 +48,7 @@ export const auth = betterAuth({
     additionalFields: {
       taPassword: {
         type: "string",
+        returned: false,
         required: true,
       },
       studentId: {
@@ -49,6 +59,14 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (authCtx) => {
+      if (authCtx.path === "/update-user") {
+        const body = (authCtx.body ?? {}) as Record<string, unknown>;
+        if ("studentId" in body || "taPassword" in body)
+          throw new APIError("BAD_REQUEST", {
+            message: "Student number and password cannot be changed here.",
+          });
+      }
+
       if (authCtx.path === "/sign-up/email") {
         const ctx = authCtx as AuthContext<SignUpBody>;
         const studentIdFromEmail = emailToStudentId(ctx.body?.email ?? "");
@@ -67,7 +85,7 @@ export const auth = betterAuth({
           });
 
         const { error, data } = await tryCatch(loginTA(studentId, password));
-        if (error) throw new APIError(500, { message: error.message });
+        if (error) throw taLoginError(error);
 
         return {
           context: {
@@ -87,9 +105,11 @@ export const auth = betterAuth({
         const studentId = emailToStudentId(ctx.body?.email ?? "");
         const password = ctx.body?.password ?? "";
 
-        const user = await db.query.user.findFirst({
-          where: (u, { eq }) => eq(u.studentId, studentId),
-        });
+        const user = (
+          await authCtx.context.internalAdapter.findUserByEmail(
+            ctx.body?.email ?? "",
+          )
+        )?.user;
 
         if (!user)
           throw new APIError(401, {
@@ -97,7 +117,7 @@ export const auth = betterAuth({
           });
 
         const { error, data } = await tryCatch(loginTA(studentId, password));
-        if (error) throw new APIError(500, { message: error.message });
+        if (error) throw taLoginError(error);
         const { error: passwordMatchError } = await tryCatch(
           authCtx.context.password.checkPassword(user.id, authCtx),
         );
@@ -110,9 +130,11 @@ export const auth = betterAuth({
           );
         }
 
-        await db.update(userTable).set({
-          isActive: true,
-        }).where(eq(userTable.id, user.id));
+        // Teachassist just accepted this password, so keep the stored copy current for syncs.
+        await db
+          .update(userTable)
+          .set({ isActive: true, taPassword: encryptPassword(password) })
+          .where(eq(userTable.id, user.id));
 
         return {
           context: {
@@ -128,7 +150,7 @@ export const auth = betterAuth({
     after: createAuthMiddleware(async (authCtx) => {
       if (authCtx.path === "/sign-up/email") {
         const ctx = authCtx as AuthContext<SignUpBody & { loginHtml: string }>;
-        if (ctx.body?.loginHtml) {
+        if (ctx.body?.loginHtml && authCtx.context.newSession) {
           const { error } = await syncTA({
             bypassLimit: true,
             html: ctx.body.loginHtml,
@@ -140,7 +162,7 @@ export const auth = betterAuth({
 
       if (authCtx.path === "/sign-in/email") {
         const ctx = authCtx as AuthContext<SignInBody & { loginHtml: string }>;
-        if (ctx.body?.loginHtml) {
+        if (ctx.body?.loginHtml && authCtx.context.newSession) {
           const { error } = await syncTA({
             bypassLimit: true,
             html: ctx.body.loginHtml,

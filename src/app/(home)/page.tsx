@@ -16,8 +16,8 @@ export default async function HomePage() {
 
   return (
     <Fragment>
-      <Navbar session={session} />
-      <Home session={session} userClasses={userClasses} />
+      <Navbar studentName={session.user.name} />
+      <Home studentName={session.user.name} userClasses={userClasses} />
     </Fragment>
   );
 }

@@ -28,9 +28,9 @@ export const metadata: Metadata = {
     title: "Teachassist Community",
     description:
       "Track your grades, view class averages, and compare your performance with other students - all in one place.",
-    url: new URL(env.BETTER_AUTH_URL),
+    url: new URL("/login", env.BETTER_AUTH_URL),
     type: "website",
-    locale: "en_US",
+    locale: "en_CA",
     siteName: "Teachassist Community",
     images: [
       {
@@ -79,7 +79,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${poppins.className}`}>
+    <html
+      lang="en-CA"
+      suppressHydrationWarning
+      className={`${poppins.className}`}
+    >
       <body>
         <TooltipProvider>
           <ThemeProvider
