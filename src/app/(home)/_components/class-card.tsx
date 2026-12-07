@@ -23,7 +23,7 @@ export default function ClassCard({
       href={`/leaderboard/class/${encodeURIComponent(code)}?school=${encodeURIComponent(schoolIdentifier)}`}
       className="group focus-visible:ring-ring rounded-xl focus-visible:ring-2 focus-visible:outline-none"
     >
-      <Card className="group-hover:border-foreground/20 flex h-full flex-col gap-4 py-4 pb-6 transition-colors">
+      <Card className="group-hover:border-foreground/20 flex h-full cursor-pointer flex-col gap-4 py-4 pb-6 transition-colors">
         <CardHeader>
           <div className="flex justify-between gap-2">
             <span className="text-muted-foreground text-xs">

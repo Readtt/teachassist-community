@@ -291,3 +291,11 @@ export async function getUserClasses() {
 
   return courses;
 }
+
+export async function getLastSyncedAt(userId: string) {
+  const [row] = await db
+    .select({ lastSyncedAt: user.lastSyncedAt })
+    .from(user)
+    .where(eq(user.id, userId));
+  return row?.lastSyncedAt ?? null;
+}
