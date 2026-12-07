@@ -78,27 +78,25 @@ export default async function syncTA({
   };
 }) {
   try {
-    let session: Session | null;
-    let studentId: string | null;
+    let userFilter;
 
     if (manualDecryptedCredentials) {
-      studentId = manualDecryptedCredentials.studentId;
+      userFilter = eq(user.studentId, manualDecryptedCredentials.studentId);
     } else {
-      session =
+      const session =
         manualSession ??
         (await auth.api.getSession({ headers: await headers() }));
       if (!session)
         throw new Error("You must be logged in to perform this action.");
 
-      studentId = session.user.studentId;
+      // Resolve by account id: only ever sync the signed-in student's own row.
+      userFilter = eq(user.id, session.user.id);
     }
 
-    const [existingUser] = await db
-      .select()
-      .from(user)
-      .where(eq(user.studentId, studentId));
+    const [existingUser] = await db.select().from(user).where(userFilter);
 
-    if (!existingUser) throw new Error("Could not find student: " + studentId);
+    if (!existingUser) throw new Error("Could not find your student account.");
+    const studentId = existingUser.studentId;
 
     const lastSynced = existingUser.lastSyncedAt;
     const now = new Date();

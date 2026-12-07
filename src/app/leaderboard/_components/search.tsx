@@ -2,31 +2,37 @@
 
 import { SearchIcon } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "~/components/ui/input";
 
 export default function Search() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") ?? "";
+  const urlQuery = searchParams.get("q") ?? "";
 
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState(urlQuery);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Debounce typing
+  // Follow URL changes (Back/Forward) without clobbering what is being typed.
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      const trimmed = query.trim();
-      const current = searchParams.get("q") ?? "";
+    setQuery((prev) => (prev.trim() === urlQuery ? prev : urlQuery));
+  }, [urlQuery]);
 
-      if (trimmed !== current) {
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Debounce typing; only user edits push a new URL.
+  function handleChange(value: string) {
+    setQuery(value);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const trimmed = value.trim();
+      if (trimmed !== urlQuery) {
         router.push(
           trimmed ? `?q=${encodeURIComponent(trimmed)}` : "/leaderboard",
         );
       }
     }, 400);
-
-    return () => clearTimeout(timeout); // reset on new keystroke
-  }, [query, router, searchParams]);
+  }
 
   return (
     <div className="flex w-full items-center gap-2 py-4">
@@ -40,7 +46,7 @@ export default function Search() {
           aria-label="Search classes"
           placeholder="Search codes, classes or schools..."
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => handleChange(e.target.value)}
           className="w-full pl-10"
         />
       </div>
