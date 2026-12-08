@@ -36,7 +36,11 @@ import {
 import { Spinner } from "~/components/ui/spinner";
 import { authClient } from "~/lib/auth-client";
 import { timeAgo } from "~/lib/format";
-import { cn, schoolIdentifierToAcronym } from "~/lib/utils";
+import {
+  classCodeToGlobalCode,
+  cn,
+  schoolIdentifierToAcronym,
+} from "~/lib/utils";
 import { useSync } from "./sync";
 
 export const REPORT_ISSUE_URL =
@@ -69,9 +73,12 @@ function getCrumbs(pathname: string) {
   if (pathname === "/updates") return { title: "What's new", parent: null };
   if (pathname === "/leaderboard")
     return { title: "Leaderboard", parent: null };
-  const code = decodeURIComponent(pathname.split("/")[3] ?? "");
+  const [, , mode, raw] = pathname.split("/");
+  const code = decodeURIComponent(raw ?? "");
+  // School and district views rank the whole course, so name the course, not the section.
+  const title = mode === "class" ? code : classCodeToGlobalCode(code);
   return {
-    title: code || "Leaderboard",
+    title: title || "Leaderboard",
     parent: { href: "/leaderboard", label: "Leaderboard" },
   };
 }
