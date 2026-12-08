@@ -55,10 +55,10 @@ const groups: { heading: string; entries: Entry[] }[] = [
     heading: "April 2025",
     entries: [
       {
-        icon: Globe,
-        title: "Class, school and district rankings",
-        body: "Switch from your own section (like MCV4U1-02) to every section of the course at your school, or across all of YRDSB.",
-        when: "Apr 14",
+        icon: Layers,
+        title: "School labels",
+        body: "Tell classes at your main school apart from night school, summer school and e-learning.",
+        when: "Apr 20",
       },
       {
         icon: Search,
@@ -67,10 +67,10 @@ const groups: { heading: string; entries: Entry[] }[] = [
         when: "Apr 15",
       },
       {
-        icon: Layers,
-        title: "School labels",
-        body: "Tell classes at your main school apart from night school, summer school and e-learning.",
-        when: "Apr 20",
+        icon: Globe,
+        title: "Class, school and district rankings",
+        body: "Switch from your own section (like MCV4U1-02) to every section of the course at your school, or across all of YRDSB.",
+        when: "Apr 14",
       },
     ],
   },
@@ -92,11 +92,11 @@ export default async function UpdatesPage() {
               {group.heading}
             </h2>
             {/* Unboxed rows on the canvas, like Vercel's Activity log. */}
-            <ol className="divide-y border-y">
+            <ol className="flex flex-col">
               {group.entries.map(({ icon: Icon, title, body, when }) => (
                 <li
                   key={title}
-                  className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-baseline gap-x-3 py-3"
+                  className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5"
                 >
                   <span className="bg-secondary flex size-5 translate-y-[3px] items-center justify-center self-start rounded-full border">
                     <Icon
@@ -104,9 +104,9 @@ export default async function UpdatesPage() {
                       className="text-muted-foreground size-3"
                     />
                   </span>
-                  <p className="text-[13px] text-pretty">
+                  <p className="max-w-3xl text-[13px] text-pretty">
                     <span className="text-foreground font-medium">{title}</span>
-                    <span className="text-muted-foreground"> {body}</span>
+                    <span className="text-muted-foreground"> — {body}</span>
                   </p>
                   <time className="text-muted-foreground tabular text-[13px] whitespace-nowrap">
                     {when}

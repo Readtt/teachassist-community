@@ -8,11 +8,11 @@ export default function Loading() {
       className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6"
     >
       <Bone className="mb-3 h-3.5 w-28" />
-      <div className="divide-y border-y">
+      <div className="flex flex-col">
         {Array.from({ length: 4 }, (_, i) => (
           <div
             key={i}
-            className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-3 py-3.5"
+            className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5"
           >
             <Bone className="size-5 rounded-full" />
             <Bone className="w-2/3" />

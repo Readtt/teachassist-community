@@ -90,7 +90,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_144px_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,280px)_minmax(0,240px)_minmax(0,1fr)_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -106,7 +106,7 @@ export function ListSkeleton({
             </div>
           )}
           {columns && (
-            <Bone className="hidden h-6 w-28 rounded-full md:block" />
+            <Bone className="hidden h-6 w-36 justify-self-end rounded-full md:block" />
           )}
           {columns ? (
             <Bone className="size-8 rounded-full" />
@@ -122,8 +122,8 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_180px_minmax(0,1fr)_120px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_180px_minmax(0,1fr)_minmax(0,1fr)_120px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_120px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_120px]",
 };
 
 export function RankingsSkeleton({

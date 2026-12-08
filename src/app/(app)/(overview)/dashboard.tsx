@@ -187,9 +187,10 @@ function SyncButton() {
   // During the 12-hour cooldown there is nothing to press, so show the wait as plain status text.
   if (cooldown && !isSyncing)
     return (
+      // The sidebar's sync card shows this from lg up, so only smaller screens need it here.
       <p
         title="Teachassist allows one sync every 12 hours."
-        className="text-muted-foreground flex h-10 shrink-0 items-center gap-1.5 px-1 text-[13px] whitespace-nowrap"
+        className="text-muted-foreground bg-card flex h-10 shrink-0 items-center gap-1.5 rounded-md border px-3 text-[13px] whitespace-nowrap lg:hidden"
       >
         <Clock aria-hidden className="size-4" />
         <span className="tabular">

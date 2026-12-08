@@ -105,13 +105,31 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_144px_32px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,280px)_minmax(0,240px)_minmax(0,1fr)_32px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{c.name ?? c.code}</p>
         <p className="text-muted-foreground truncate text-[13px]">
           {c.code} · {roomLabel(c.room)}
+        </p>
+        {/* Phones drop the middle column, so its mark and rank move under the name. */}
+        <p className="text-muted-foreground mt-0.5 truncate text-[13px] sm:hidden">
+          {c.overallMark == null ? (
+            "No mark yet"
+          ) : (
+            <>
+              <span className="text-foreground tabular font-medium">
+                {formatMark(c.overallMark)}
+              </span>
+              {standing && (
+                <>
+                  {" "}
+                  · #{standing.rank} of {standing.total}
+                </>
+              )}
+            </>
+          )}
         </p>
       </div>
       <div className="hidden min-w-0 sm:block">
@@ -123,12 +141,9 @@ export function ClassRow({
           {standingText(c, standing)}
         </p>
       </div>
-      <Badge
-        variant="chip"
-        className="hidden justify-self-start md:inline-flex"
-      >
+      <Badge variant="chip" className="hidden justify-self-end md:inline-flex">
         <School aria-hidden />
-        {schoolIdentifierToAcronym(c.schoolIdentifier)} · P{c.block}
+        {schoolIdentifierToAcronym(c.schoolIdentifier)} · Period {c.block}
       </Badge>
       <GradeRing mark={c.overallMark} />
     </Link>
