@@ -122,7 +122,7 @@ export default function Distribution({
                         "w-full rounded-t-[3px] transition-[height] duration-500",
                         i === mine
                           ? "bg-brand"
-                          : "bg-brand/20 dark:bg-brand/25",
+                          : "bg-brand/20 dark:bg-brand/40",
                       )}
                       style={{
                         height: b.count
@@ -139,24 +139,23 @@ export default function Distribution({
               aria-hidden
               className="text-muted-foreground tabular relative mt-2 h-4 text-[11px]"
             >
+              {/* Every label is an edge; the first bar (under 50) has no 0 tick. */}
               {[...buckets.map((b) => b.from), buckets.at(-1)!.to].map(
-                (edge, i) => (
-                  <span
-                    key={edge}
-                    className={cn(
-                      "absolute top-0 -translate-x-1/2",
-                      // Phones label every 10 points and skip 50, which would crowd "<50".
-                      i > 1 && i % 2 === 0 && "max-sm:invisible",
-                      i === 1 && "max-sm:invisible",
-                    )}
-                    // The first bucket spans 0–50, so it gets a "<50" label under its middle instead of a 0 tick.
-                    style={{
-                      left: `${((i === 0 ? 0.5 : i) / buckets.length) * 100}%`,
-                    }}
-                  >
-                    {i === 0 ? "<50" : edge}
-                  </span>
-                ),
+                (edge, i) =>
+                  i > 0 && (
+                    <span
+                      key={edge}
+                      className={cn(
+                        "absolute top-0 -translate-x-1/2",
+                        // Phones label every 10 points; the last label tucks inside the card.
+                        i % 2 === 0 && "max-sm:invisible",
+                        i === buckets.length && "max-sm:-translate-x-full",
+                      )}
+                      style={{ left: `${(i / buckets.length) * 100}%` }}
+                    >
+                      {edge}
+                    </span>
+                  ),
               )}
             </div>
           </div>

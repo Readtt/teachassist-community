@@ -14,7 +14,7 @@ type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 // Desktop tracks sized to their content. The class view drops the Class column:
 // every row would repeat the code the header already shows.
 const TRACKS = {
-  class: "md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_96px]",
+  class: "md:grid-cols-[64px_minmax(0,1fr)_minmax(0,2fr)_96px]",
   wide: "md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_96px]",
 };
 

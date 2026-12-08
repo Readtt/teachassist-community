@@ -136,8 +136,7 @@ export function ClassRow({
               )}
               {standing && (
                 <>
-                  {c.isMidterm && !c.isFinal ? " " : " · "}#{standing.rank} of{" "}
-                  {standing.total}
+                  {" · "}#{standing.rank} of {standing.total}
                 </>
               )}
             </>
