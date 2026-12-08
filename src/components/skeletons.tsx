@@ -127,7 +127,7 @@ export function ListSkeleton({
             </div>
           )}
           {columns && (
-            <Bone className="hidden h-6 w-36 justify-self-start rounded-full @2xl:block" />
+            <Bone className="hidden h-6 w-36 justify-self-end rounded-full @2xl:block" />
           )}
           {columns ? (
             <Bone className="size-5 justify-self-center rounded-full" />
@@ -143,8 +143,8 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_240px_minmax(0,1fr)_120px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_240px_minmax(0,1fr)_minmax(0,1fr)_120px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_minmax(0,1fr)_96px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_200px_minmax(0,1fr)_96px]",
 };
 
 export function RankingsSkeleton({
@@ -157,7 +157,7 @@ export function RankingsSkeleton({
     <div
       role="status"
       aria-label="Loading leaderboard"
-      className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6"
+      className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6"
     >
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3">

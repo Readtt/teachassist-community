@@ -1,8 +1,7 @@
-import { BookOpen, ChevronRight, School, SearchX } from "lucide-react";
+import { BookOpen, ChevronRight, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "~/components/empty-state";
-import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import { plural } from "~/lib/format";
 import { leaderboardHref, leaderboardPage } from "~/lib/leaderboard-navigation";
@@ -124,8 +123,8 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
   );
 }
 
-// Vercel's project list view: a fixed name column, the middle column takes the spare
-// width, and the school chip trails in a fixed column that starts at the same x on every row.
+// Search hits share a course name, so each row leads with what tells it apart: the
+// section and school. The course name and enrolment sit underneath.
 function ClassList({ rows }: { rows: Row[] }) {
   return (
     <Card className="divide-y overflow-hidden">
@@ -133,32 +132,18 @@ function ClassList({ rows }: { rows: Row[] }) {
         <Link
           key={r.key}
           href={leaderboardHref("class", r.code, r.school)}
-          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,240px)_minmax(0,1fr)_200px_16px]"
+          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset"
         >
           <CourseTile code={r.code} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{r.name ?? r.code}</p>
-            <p className="text-muted-foreground truncate text-[12px]">
-              <span className="font-mono">{r.code}</span>
-              <span className="md:hidden">
-                {" "}
-                · {schoolIdentifierToAcronym(r.school)} ·{" "}
-                {plural(r.students, "student", "students")}
-              </span>
+            <p className="truncate text-sm font-medium">
+              <span className="font-mono">{r.code}</span> ·{" "}
+              {schoolIdentifierToAcronym(r.school)}
+            </p>
+            <p className="text-muted-foreground truncate text-[13px]">
+              {r.name ?? r.code} · {plural(r.students, "student", "students")}
             </p>
           </div>
-          <span className="text-muted-foreground tabular hidden text-[13px] md:block">
-            {plural(r.students, "student", "students")}
-          </span>
-          <Badge
-            variant="chip"
-            className="hidden max-w-full justify-self-start md:inline-flex"
-          >
-            <School aria-hidden />
-            <span className="truncate">
-              {schoolIdentifierToAcronym(r.school)}
-            </span>
-          </Badge>
           <ChevronRight aria-hidden className="text-muted-foreground size-4" />
         </Link>
       ))}
