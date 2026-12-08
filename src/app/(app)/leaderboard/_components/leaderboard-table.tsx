@@ -14,8 +14,8 @@ type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 // Desktop tracks sized to their content. The class view drops the Class column:
 // every row would repeat the code the header already shows.
 const TRACKS = {
-  class: "md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_120px]",
-  wide: "md:grid-cols-[64px_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_120px]",
+  class: "md:grid-cols-[64px_240px_minmax(0,1fr)_120px]",
+  wide: "md:grid-cols-[64px_240px_minmax(0,1fr)_minmax(0,1fr)_120px]",
 };
 
 // Modelled on Vercel's Deployments list: dense rows, status dot, mono identifiers, time on the right.
@@ -135,8 +135,6 @@ export default function LeaderboardTable({
                   <div
                     className={cn(
                       "col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-2.5 md:col-span-1 md:col-start-auto md:row-start-auto md:pl-0",
-                      // Lines up with the mark text after the status dot.
-                      r.overallMark != null && "pl-[18px]",
                     )}
                   >
                     {r.studentId ? (

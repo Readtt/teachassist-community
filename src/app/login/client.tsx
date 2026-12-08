@@ -46,6 +46,7 @@ export default function Login({
     defaultValues: { studentId: "", password: "" },
   });
   const submitting = form.formState.isSubmitting;
+  const rootError = form.formState.errors.root;
 
   useEffect(() => {
     if (!submitting) return setStep(0);
@@ -125,7 +126,7 @@ export default function Login({
               <FormField
                 control={form.control}
                 name="studentId"
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <FormItem className="gap-1.5">
                     <FormLabel className="sr-only">Student number</FormLabel>
                     <FormControl>
@@ -133,8 +134,9 @@ export default function Login({
                         autoComplete="username"
                         inputMode="numeric"
                         maxLength={9}
-                        autoFocus
                         placeholder="Student number"
+                        // A rejected sign-in outlines both fields, like a validation error.
+                        aria-invalid={!!fieldState.error || !!rootError}
                         {...field}
                       />
                     </FormControl>
@@ -145,7 +147,7 @@ export default function Login({
               <FormField
                 control={form.control}
                 name="password"
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <FormItem className="gap-1.5">
                     <FormLabel className="sr-only">
                       Teachassist password
@@ -155,6 +157,7 @@ export default function Login({
                         type="password"
                         autoComplete="current-password"
                         placeholder="Teachassist password"
+                        aria-invalid={!!fieldState.error || !!rootError}
                         {...field}
                       />
                     </FormControl>

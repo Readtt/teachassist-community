@@ -98,6 +98,8 @@ export function ListSkeleton({
           <div>
             <Bone className="w-40 max-w-full" />
             <Bone className="mt-2 w-20" />
+            {/* Phone rows carry the mark and rank as a third line. */}
+            {columns && <Bone className="mt-2 w-24 sm:hidden" />}
           </div>
           {columns && (
             <div className="hidden sm:block">
@@ -109,7 +111,7 @@ export function ListSkeleton({
             <Bone className="hidden h-6 w-36 rounded-full md:block" />
           )}
           {columns ? (
-            <Bone className="size-8 rounded-full" />
+            <Bone className="size-5 justify-self-center rounded-full" />
           ) : (
             <Bone className="ml-auto w-12" />
           )}
@@ -122,8 +124,8 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_120px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_120px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_240px_minmax(0,1fr)_120px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_240px_minmax(0,1fr)_minmax(0,1fr)_120px]",
 };
 
 export function RankingsSkeleton({
@@ -207,7 +209,7 @@ export function RankingsSkeleton({
             <div
               key={i}
               className={cn(
-                "grid items-center gap-x-3 gap-y-2 px-4 py-3 md:gap-x-4 md:py-3.5",
+                "grid items-center gap-x-3 gap-y-2 px-4 py-3 md:h-[45px] md:gap-x-4 md:py-0",
                 tracks,
               )}
             >

@@ -481,7 +481,7 @@ function AccountMenu({
       <DropdownMenuContent
         align={variant === "icon" ? "end" : "start"}
         side={variant === "icon" ? "bottom" : "top"}
-        sideOffset={6}
+        sideOffset={8}
         className={
           variant === "icon"
             ? "w-64"
