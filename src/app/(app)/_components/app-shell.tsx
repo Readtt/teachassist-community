@@ -485,7 +485,7 @@ function AccountMenu({
         className={
           variant === "icon"
             ? "w-64"
-            : "w-(--radix-dropdown-menu-trigger-width)"
+            : "w-(--radix-dropdown-menu-trigger-width) min-w-60"
         }
       >
         <div className="px-2 pt-1.5 pb-2">
@@ -497,32 +497,37 @@ function AccountMenu({
           <span>Theme</span>
           <ThemeSwitch />
         </div>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/updates" className="justify-between">
-            What&apos;s new <Sparkles aria-hidden />
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <a
-            href={REPORT_ISSUE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="justify-between"
-          >
-            Report an issue <MessageSquareWarning aria-hidden />
-          </a>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="justify-between"
-          >
-            GitHub <GithubIcon aria-hidden />
-          </a>
-        </DropdownMenuItem>
+        {/* The sidebar already lists these; only the top-bar menu (no sidebar) needs them. */}
+        {variant === "icon" && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/updates" className="justify-between">
+                What&apos;s new <Sparkles aria-hidden />
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a
+                href={REPORT_ISSUE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="justify-between"
+              >
+                Report an issue <MessageSquareWarning aria-hidden />
+              </a>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="justify-between"
+              >
+                GitHub <GithubIcon aria-hidden />
+              </a>
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="justify-between"

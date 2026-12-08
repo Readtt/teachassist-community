@@ -9,7 +9,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
-import { Card } from "~/components/ui/card";
 import { requireSession } from "~/server/session";
 
 export const metadata: Metadata = { title: "What's new" };
@@ -53,25 +52,25 @@ const groups: { heading: string; entries: Entry[] }[] = [
     ],
   },
   {
-    heading: "Earlier",
+    heading: "April 2025",
     entries: [
       {
         icon: Globe,
         title: "Class, school and district rankings",
         body: "Switch from your own section (like MCV4U1-02) to every section of the course at your school, or across all of YRDSB.",
-        when: "Shipped",
+        when: "Apr 14",
       },
       {
         icon: Search,
         title: "Search every class",
         body: "Find any class on the site by course code, name or school.",
-        when: "Shipped",
+        when: "Apr 15",
       },
       {
         icon: Layers,
         title: "School labels",
         body: "Tell classes at your main school apart from night school, summer school and e-learning.",
-        when: "Shipped",
+        when: "Apr 20",
       },
     ],
   },
@@ -92,35 +91,29 @@ export default async function UpdatesPage() {
             >
               {group.heading}
             </h2>
-            <Card className="divide-y overflow-hidden">
+            {/* Unboxed rows on the canvas, like Vercel's Activity log. */}
+            <ol className="divide-y border-y">
               {group.entries.map(({ icon: Icon, title, body, when }) => (
-                <article
+                <li
                   key={title}
-                  className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 px-4 py-3.5 sm:grid-cols-[28px_minmax(0,1fr)_auto]"
+                  className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-baseline gap-x-3 py-3"
                 >
-                  <span className="bg-secondary mt-0.5 flex size-7 items-center justify-center rounded-full border">
+                  <span className="bg-secondary flex size-5 translate-y-[3px] items-center justify-center self-start rounded-full border">
                     <Icon
                       aria-hidden
-                      className="text-muted-foreground size-3.5"
+                      className="text-muted-foreground size-3"
                     />
                   </span>
-                  <div className="min-w-0">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="text-sm font-medium">{title}</h3>
-                      <span className="text-muted-foreground shrink-0 text-[13px] sm:hidden">
-                        {when}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground mt-0.5 text-[13px] text-pretty">
-                      {body}
-                    </p>
-                  </div>
-                  <span className="text-muted-foreground hidden pt-0.5 text-[13px] sm:block">
+                  <p className="text-[13px] text-pretty">
+                    <span className="text-foreground font-medium">{title}</span>
+                    <span className="text-muted-foreground"> {body}</span>
+                  </p>
+                  <time className="text-muted-foreground tabular text-[13px] whitespace-nowrap">
                     {when}
-                  </span>
-                </article>
+                  </time>
+                </li>
               ))}
-            </Card>
+            </ol>
           </section>
         ))}
       </div>

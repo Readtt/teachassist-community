@@ -2,7 +2,7 @@ import { BookOpen, Globe, School } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Card } from "~/components/ui/card";
 import { Segmented } from "~/components/ui/segmented";
-import { formatMark, plural } from "~/lib/format";
+import { formatMark, plural, toMark } from "~/lib/format";
 import { leaderboardHref, leaderboardPage } from "~/lib/leaderboard-navigation";
 import {
   classCodeToGlobalCode,
@@ -56,23 +56,52 @@ export async function RankingsView({
   const where =
     mode === "global" ? "All YRDSB schools" : schoolIdentifierToAcronym(school);
 
-  const tiles = [
+  // Like the delta badge on Vercel's Analytics tiles: how your mark compares, not the page context again.
+  const mine = toMark(data.student.average);
+  const avg = toMark(data.average);
+  const delta = mine != null && avg != null ? mine - avg : null;
+
+  const tiles: { label: string; value: string; sub: React.ReactNode }[] = [
     {
       label: `Your ${scopeName[mode].toLowerCase()} rank`,
       value: data.student.rank ? `#${data.student.rank}` : "—",
       sub: data.student.rank
-        ? `of ${plural(data.rankedStudents, "ranked student")}`
+        ? `of ${data.rankedStudents.toLocaleString("en-CA")} ranked`
         : "Not ranked yet",
     },
     {
       label: "Your mark",
       value: formatMark(data.student.average),
-      sub: data.student.average == null ? "Not enrolled or no mark" : code,
+      sub:
+        delta == null ? (
+          data.student.average == null ? (
+            "Not enrolled or no mark"
+          ) : (
+            "No average yet"
+          )
+        ) : (
+          <>
+            <span
+              className={cn(
+                "font-medium",
+                delta >= 0
+                  ? "text-[#0a7b45] dark:text-[#3ecf8e]"
+                  : "text-[#ca2a30] dark:text-[#ff6166]",
+              )}
+            >
+              {delta >= 0 ? "+" : "−"}
+              {Math.abs(delta).toFixed(1)}
+            </span>{" "}
+            vs average
+          </>
+        ),
     },
     {
       label: `${scopeName[mode]} average`,
       value: formatMark(data.average),
-      sub: scopeCode,
+      sub: data.rankedStudents
+        ? `Across ${plural(data.rankedStudents, "mark")}`
+        : "No marks yet",
     },
     {
       label: "Students",
@@ -149,7 +178,7 @@ export async function RankingsView({
               <dd className="tabular mt-1 text-2xl font-semibold tracking-tight">
                 {t.value}
               </dd>
-              <dd className="text-muted-foreground mt-0.5 truncate text-xs">
+              <dd className="text-muted-foreground tabular mt-0.5 truncate text-xs">
                 {t.sub}
               </dd>
             </div>

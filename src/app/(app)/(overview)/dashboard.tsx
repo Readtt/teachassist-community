@@ -3,6 +3,7 @@
 import {
   ArrowRight,
   BookOpen,
+  Clock,
   EyeOff,
   LayoutGrid,
   List,
@@ -183,30 +184,28 @@ export default function Dashboard({
 
 function SyncButton() {
   const { isSyncing, cooldown, sync } = useSync();
+  // During the 12-hour cooldown there is nothing to press, so show the wait as plain status text.
+  if (cooldown && !isSyncing)
+    return (
+      <p
+        title="Teachassist allows one sync every 12 hours."
+        className="text-muted-foreground flex h-10 shrink-0 items-center gap-1.5 px-1 text-[13px] whitespace-nowrap"
+      >
+        <Clock aria-hidden className="size-4" />
+        <span className="tabular">
+          <span className="hidden sm:inline">Next sync in </span>
+          <span className="sm:hidden">Sync in </span>
+          {cooldown}
+        </span>
+      </p>
+    );
   return (
-    <Button
-      variant={cooldown ? "outline" : "default"}
-      onClick={sync}
-      isLoading={isSyncing}
-      disabled={!!cooldown}
-      title={
-        cooldown
-          ? `Teachassist allows one sync every 12 hours. Next sync in ${cooldown}.`
-          : undefined
-      }
-      className="disabled:text-muted-foreground shrink-0 disabled:opacity-100"
-    >
+    <Button onClick={sync} isLoading={isSyncing} className="shrink-0">
       {!isSyncing && <RefreshCw aria-hidden />}
       <span className="hidden sm:inline">
-        {isSyncing
-          ? "Syncing…"
-          : cooldown
-            ? `Next sync in ${cooldown}`
-            : "Sync grades"}
+        {isSyncing ? "Syncing…" : "Sync grades"}
       </span>
-      <span className="sm:hidden">
-        {isSyncing ? "Syncing" : (cooldown ?? "Sync")}
-      </span>
+      <span className="sm:hidden">{isSyncing ? "Syncing" : "Sync"}</span>
     </Button>
   );
 }

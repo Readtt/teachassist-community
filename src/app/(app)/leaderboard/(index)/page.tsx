@@ -4,11 +4,15 @@ import Link from "next/link";
 import { EmptyState } from "~/components/empty-state";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
-import { formatMark } from "~/lib/format";
+import { plural } from "~/lib/format";
 import { leaderboardHref, leaderboardPage } from "~/lib/leaderboard-navigation";
-import { cn, schoolIdentifierToAcronym } from "~/lib/utils";
-import { getUserClasses, searchClasses } from "~/server/queries";
-import { CourseTile } from "../../_components/class-card";
+import { schoolIdentifierToAcronym } from "~/lib/utils";
+import {
+  getUserClasses,
+  getUserClassStandings,
+  searchClasses,
+} from "~/server/queries";
+import { ClassRow, CourseTile } from "../../_components/class-card";
 import PaginationControls from "../_components/pagination-controls";
 import Search from "../_components/search";
 
@@ -22,7 +26,7 @@ type Row = {
   code: string;
   name: string | null;
   school: string;
-  mark?: string | null;
+  students: number;
 };
 
 export default async function Page({
@@ -36,7 +40,10 @@ export default async function Page({
   const page = leaderboardPage(pageParam);
 
   if (!query) {
-    const classes = await getUserClasses();
+    const [classes, standings] = await Promise.all([
+      getUserClasses(),
+      getUserClassStandings(),
+    ]);
     return (
       <Shell>
         <SectionHeading
@@ -51,15 +58,12 @@ export default async function Page({
             </EmptyState>
           </Card>
         ) : (
-          <ClassList
-            rows={classes.map((c) => ({
-              key: c.id,
-              code: c.code,
-              name: c.name,
-              school: c.schoolIdentifier,
-              mark: c.overallMark,
-            }))}
-          />
+          // The same rows as Overview's list view: class, mark and rank, school, grade.
+          <Card className="divide-y overflow-hidden">
+            {classes.map((c) => (
+              <ClassRow key={c.id} c={c} standing={standings[c.id]} />
+            ))}
+          </Card>
         )}
       </Shell>
     );
@@ -83,6 +87,7 @@ export default async function Page({
             code: c.code,
             name: c.name,
             school: c.schoolIdentifier,
+            students: c.students,
           }))}
         />
       )}
@@ -115,21 +120,16 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
   );
 }
 
-// Vercel's project list view: fixed column tracks so school, mark and chevron line up on every row.
+// Vercel's project list view: fixed column tracks, so the school chip and student count
+// start at the same x on every row.
 function ClassList({ rows }: { rows: Row[] }) {
-  const withMark = rows.some((r) => r.mark !== undefined);
   return (
     <Card className="divide-y overflow-hidden">
       {rows.map((r) => (
         <Link
           key={r.key}
           href={leaderboardHref("class", r.code, r.school)}
-          className={cn(
-            "hover:bg-secondary/60 focus-visible:ring-ring grid items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset",
-            withMark
-              ? "grid-cols-[32px_minmax(0,1fr)_64px_16px] md:grid-cols-[32px_minmax(0,1fr)_auto_72px_16px]"
-              : "grid-cols-[32px_minmax(0,1fr)_16px] md:grid-cols-[32px_minmax(0,1fr)_auto_16px]",
-          )}
+          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_112px_16px]"
         >
           <CourseTile code={r.code} />
           <div className="min-w-0">
@@ -138,20 +138,21 @@ function ClassList({ rows }: { rows: Row[] }) {
               <span className="font-mono">{r.code}</span>
               <span className="md:hidden">
                 {" "}
-                · {schoolIdentifierToAcronym(r.school)}
+                · {schoolIdentifierToAcronym(r.school)} ·{" "}
+                {plural(r.students, "student", "students")}
               </span>
             </p>
           </div>
-          {/* Like the repo pill in Vercel's project rows: context sits next to the trailing value. */}
-          <Badge variant="chip" className="hidden max-w-64 md:inline-flex">
+          <Badge
+            variant="chip"
+            className="hidden max-w-full justify-self-start md:inline-flex"
+          >
             <School aria-hidden />
             <span className="truncate">{r.school}</span>
           </Badge>
-          {withMark && (
-            <span className="tabular text-right text-sm font-medium">
-              {formatMark(r.mark ?? null)}
-            </span>
-          )}
+          <span className="text-muted-foreground tabular hidden text-right text-[13px] md:block">
+            {plural(r.students, "student", "students")}
+          </span>
           <ChevronRight aria-hidden className="text-muted-foreground size-4" />
         </Link>
       ))}

@@ -90,7 +90,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_64px_16px] md:grid-cols-[32px_minmax(0,1fr)_auto_72px_16px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_144px_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -100,20 +100,38 @@ export function ListSkeleton({
             <Bone className="mt-2 w-20" />
           </div>
           {columns && (
-            <Bone className="hidden h-6 w-48 rounded-full md:block" />
+            <div className="hidden sm:block">
+              <Bone className="w-14" />
+              <Bone className="mt-2 w-32" />
+            </div>
           )}
-          <Bone className="ml-auto w-12" />
-          {columns && <Bone className="size-3 rounded-sm" />}
+          {columns && (
+            <Bone className="hidden h-6 w-28 rounded-full md:block" />
+          )}
+          {columns ? (
+            <Bone className="size-8 rounded-full" />
+          ) : (
+            <Bone className="ml-auto w-12" />
+          )}
         </div>
       ))}
     </Card>
   );
 }
 
-const TABLE =
-  "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_96px]";
+// The same tracks as LeaderboardTable; the class view has no Class column.
+const TABLE = {
+  class:
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_180px_minmax(0,1fr)_120px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_180px_minmax(0,1fr)_minmax(0,1fr)_120px]",
+};
 
-export function RankingsSkeleton() {
+export function RankingsSkeleton({
+  mode = "wide",
+}: {
+  mode?: keyof typeof TABLE;
+}) {
+  const tracks = TABLE[mode];
   return (
     <div
       role="status"
@@ -176,8 +194,10 @@ export function RankingsSkeleton() {
       </Card>
       <Bone className="mt-8 mb-3 h-3.5 w-28" />
       <Card className="overflow-hidden">
-        <div className={cn("hidden gap-4 border-b px-4 py-2.5 md:grid", TABLE)}>
-          {[10, 10, 16, 12].map((w, i) => (
+        <div
+          className={cn("hidden gap-4 border-b px-4 py-2.5 md:grid", tracks)}
+        >
+          {(mode === "class" ? [10, 10, 16] : [10, 10, 16, 12]).map((w, i) => (
             <Bone key={i} className="h-2.5" style={{ width: `${w * 4}px` }} />
           ))}
           <Bone className="ml-auto h-2.5 w-12" />
@@ -187,19 +207,18 @@ export function RankingsSkeleton() {
             <div
               key={i}
               className={cn(
-                "grid items-center gap-x-3 gap-y-2 px-4 py-3 md:gap-x-4",
-                TABLE,
+                "grid items-center gap-x-3 gap-y-2 px-4 py-3 md:gap-x-4 md:py-3.5",
+                tracks,
               )}
             >
               <Bone className="w-7" />
-              <div>
-                <Bone className="w-14" />
-                <Bone className="mt-2 hidden w-20 md:block" />
-              </div>
+              <Bone className="w-14" />
               <Bone className="col-span-2 col-start-2 row-start-2 w-32 md:col-span-1 md:col-start-auto md:row-start-auto" />
-              <div className="hidden md:block">
-                <Bone className="w-24" />
-              </div>
+              {mode !== "class" && (
+                <div className="hidden md:block">
+                  <Bone className="w-24" />
+                </div>
+              )}
               <Bone className="col-start-3 row-start-1 ml-auto w-12 md:col-start-auto md:row-start-auto" />
             </div>
           ))}

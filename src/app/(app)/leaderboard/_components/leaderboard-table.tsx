@@ -5,17 +5,18 @@ import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import { formatMark, timeAgo } from "~/lib/format";
 import { cn, schoolIdentifierToAcronym } from "~/lib/utils";
+import { MarkKind } from "../../_components/class-card";
 import type { getRankingsData } from "~/server/queries";
 import PaginationControls from "./pagination-controls";
 
 type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 
-function markLabel(r: Rankings[number]) {
-  if (r.overallMark == null) return "No mark yet";
-  if (r.isFinal) return "Final mark";
-  if (r.isMidterm) return "Midterm mark";
-  return "Current mark";
-}
+// Desktop tracks sized to their content. The class view drops the Class column:
+// every row would repeat the code the header already shows.
+const TRACKS = {
+  class: "md:grid-cols-[64px_180px_minmax(0,1fr)_120px]",
+  wide: "md:grid-cols-[64px_180px_minmax(0,1fr)_minmax(0,1fr)_120px]",
+};
 
 // Modelled on Vercel's Deployments list: dense rows, status dot, mono identifiers, time on the right.
 export default function LeaderboardTable({
@@ -38,6 +39,7 @@ export default function LeaderboardTable({
   mode: "class" | "school" | "global";
 }) {
   const now = Date.now();
+  const tracks = mode === "class" ? TRACKS.class : TRACKS.wide;
 
   return (
     <section aria-labelledby="rankings-heading" className="mt-8">
@@ -61,12 +63,15 @@ export default function LeaderboardTable({
         <Card className="overflow-hidden">
           <div
             role="row"
-            className="text-muted-foreground bg-background/60 hidden grid-cols-[64px_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_96px] gap-4 border-b px-4 py-2 text-xs font-medium md:grid"
+            className={cn(
+              "text-muted-foreground bg-background/60 hidden gap-4 border-b px-4 py-2 text-xs font-medium md:grid",
+              tracks,
+            )}
           >
             <span role="columnheader">Rank</span>
             <span role="columnheader">Mark</span>
             <span role="columnheader">Student</span>
-            <span role="columnheader">Class</span>
+            {mode !== "class" && <span role="columnheader">Class</span>}
             <span role="columnheader" className="text-right">
               Synced
             </span>
@@ -82,7 +87,8 @@ export default function LeaderboardTable({
                 <li
                   key={r.id}
                   className={cn(
-                    "relative grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2.5 md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_96px] md:gap-x-4",
+                    "relative grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2.5 md:gap-x-4 md:py-3",
+                    tracks,
                     isMe && "bg-brand-soft/60",
                   )}
                 >
@@ -106,14 +112,12 @@ export default function LeaderboardTable({
                       <span className="tabular">
                         {formatMark(r.overallMark)}
                       </span>
+                      <MarkKind isFinal={r.isFinal} isMidterm={r.isMidterm} />
                       {isMe && (
                         <Badge variant="solid" className="md:hidden">
                           You
                         </Badge>
                       )}
-                    </p>
-                    <p className="text-muted-foreground mt-0.5 hidden pl-[18px] text-xs md:block">
-                      {markLabel(r)}
                     </p>
                   </div>
 
@@ -144,7 +148,12 @@ export default function LeaderboardTable({
                     )}
                   </div>
 
-                  <div className="hidden min-w-0 md:block">
+                  <div
+                    className={cn(
+                      "hidden min-w-0",
+                      mode !== "class" && "md:block",
+                    )}
+                  >
                     <p className="text-muted-foreground truncate font-mono text-[13px]">
                       {r.code}
                     </p>

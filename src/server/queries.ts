@@ -45,10 +45,11 @@ export async function searchClasses(q: string, page = 1, limit = 10) {
 
   // Get results, only include courses where the user is active
   const results = await db
-    .selectDistinct({
+    .select({
       code: course.code,
       name: course.name,
       schoolIdentifier: course.schoolIdentifier,
+      students: sql<number>`count(distinct ${course.userId})::int`,
     })
     .from(course)
     .innerJoin(user, eq(course.userId, user.id))
@@ -62,6 +63,7 @@ export async function searchClasses(q: string, page = 1, limit = 10) {
         ),
       ),
     )
+    .groupBy(course.code, course.name, course.schoolIdentifier)
     // Fully ordered so pages never repeat or skip a class.
     .orderBy(course.code, course.schoolIdentifier, course.name)
     .limit(limit)
