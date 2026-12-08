@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { Card } from "~/components/ui/card";
+import { requireSession } from "~/server/session";
 
 export const metadata: Metadata = { title: "What's new" };
 
@@ -76,7 +77,8 @@ const groups: { heading: string; entries: Entry[] }[] = [
   },
 ];
 
-export default function UpdatesPage() {
+export default async function UpdatesPage() {
+  await requireSession();
   return (
     <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
       {/* The top bar already names the page, like Vercel's Activity view. */}

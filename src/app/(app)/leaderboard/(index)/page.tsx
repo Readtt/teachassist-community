@@ -27,10 +27,11 @@ type Row = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
 }) {
   const { q, page: pageParam } = await searchParams;
-  const query = q?.trim();
+  // A repeated ?q= arrives as an array; use the first.
+  const query = (Array.isArray(q) ? q[0] : q)?.trim();
   const page = leaderboardPage(pageParam);
 
   if (!query) {

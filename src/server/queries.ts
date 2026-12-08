@@ -7,7 +7,7 @@ import type { leaderboardModes } from "~/common/types/leaderboard-modes";
 import { classCodeToGlobalCode } from "~/lib/utils";
 import { db } from "./db";
 import { course, user } from "./db/schema";
-import { getSession } from "./session";
+import { getSession, requireSession } from "./session";
 
 export async function setCourseAnonymity(
   code: string,
@@ -39,10 +39,7 @@ export async function setCourseAnonymity(
 
 // TODO: change code so that it just shows courses that have at least one active user (current code works)
 export async function searchClasses(q: string, page = 1, limit = 10) {
-  const session = await getSession();
-  if (!session) {
-    throw new Error("You must be logged in to perform this action.");
-  }
+  await requireSession();
 
   const offset = (page - 1) * limit;
 
@@ -118,9 +115,7 @@ export async function getRankingsData({
   page?: number;
   pageSize?: number;
 }) {
-  const session = await getSession();
-  if (!session)
-    throw new Error("You must be logged in to perform this action.");
+  const session = await requireSession();
 
   const offset = (page - 1) * pageSize;
   const globalCode = classCodeToGlobalCode(code);
@@ -152,7 +147,7 @@ export async function getRankingsData({
   }
 
   // --- Fetch relevant data concurrently ---
-  const [studentCourse, allMarks, totalCountResult, rankedCourses, anonymity] =
+  const [studentCourse, allMarks, totalCountResult, rankedCourses] =
     await Promise.all([
       // Student's course record (no need to filter for isActive here, just for the current user)
       db.query.course.findFirst({
@@ -200,20 +195,10 @@ export async function getRankingsData({
         .from(course)
         .leftJoin(user, eq(course.userId, user.id))
         .where(whereClause)
-        .orderBy(sql`${course.overallMark} DESC NULLS LAST`)
+        // course.id breaks ties so tied marks never repeat or vanish across pages.
+        .orderBy(sql`${course.overallMark} DESC NULLS LAST`, course.id)
         .limit(pageSize)
         .offset(offset),
-      // Check if the current student is anonymous
-      db
-        .select({ isAnonymous: course.isAnonymous })
-        .from(course)
-        .where(
-          and(
-            eq(course.userId, session.user.id),
-            eq(course.code, code),
-            eq(course.schoolIdentifier, school),
-          ),
-        ),
     ]);
 
   // --- Calculate rank and average for the current student ---
@@ -246,7 +231,12 @@ export async function getRankingsData({
     prevMark = mark;
   }
 
-  const studentAverage = studentCourse?.overallMark ?? null;
+  // Mark, rank and chart marker all come from the student's row in this scope, so a
+  // school or district view opened from another section still shows their own mark.
+  const studentAverage =
+    allMarks.find((m) => m.userId === session.user.id)?.overallMark ??
+    studentCourse?.overallMark ??
+    null;
 
   // --- Compute overall class/school/global average ---
   const { sum, count } = sortedMarks.reduce(
@@ -278,7 +268,7 @@ export async function getRankingsData({
       student: {
         average: studentAverage,
         rank: studentRank,
-        isAnonymous: anonymity[0]?.isAnonymous,
+        isAnonymous: studentCourse?.isAnonymous,
       },
       average,
       rankings: rankedCourses,
@@ -292,9 +282,7 @@ export async function getRankingsData({
 }
 
 async function loadUserClasses() {
-  const session = await getSession();
-  if (!session)
-    throw new Error("You must be logged in to perform this action.");
+  const session = await requireSession();
 
   const courses = await db.query.course.findMany({
     where: (model, { eq, and }) => and(eq(model.userId, session.user.id)),
@@ -329,9 +317,7 @@ export async function getLastSyncedAt(userId: string) {
 
 // Where the signed-in student sits in each of their own classes (same code and school).
 export async function getUserClassStandings() {
-  const session = await getSession();
-  if (!session)
-    throw new Error("You must be logged in to perform this action.");
+  const session = await requireSession();
 
   const rows = await db.execute<{
     id: string;
@@ -345,7 +331,8 @@ export async function getUserClassStandings() {
       (SELECT COUNT(*) FROM ${course} AS o INNER JOIN ${user} AS u ON o.user_id = u.id
         WHERE u.is_active = true AND o.code = c.code AND o.school_identifier = c.school_identifier) AS total
     FROM ${course} AS c
-    WHERE c.user_id = ${session.user.id} AND c.overall_mark IS NOT NULL
+    INNER JOIN ${user} AS me ON c.user_id = me.id
+    WHERE c.user_id = ${session.user.id} AND me.is_active = true AND c.overall_mark IS NOT NULL
   `);
 
   return Object.fromEntries(

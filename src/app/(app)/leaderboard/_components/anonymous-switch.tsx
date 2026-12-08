@@ -34,14 +34,7 @@ export default function AnonymousSwitch({
           toast.error(result.error);
         } else {
           toast.success(
-            next
-              ? "You're anonymous in this class"
-              : "Your student number is now visible",
-            {
-              description: next
-                ? "Others see a blurred ID next to your rank."
-                : "Only in this class. Turn it off any time.",
-            },
+            next ? `Anonymous in ${code}` : `No longer anonymous in ${code}`,
           );
         }
       } catch {
@@ -68,7 +61,7 @@ export default function AnonymousSwitch({
         </label>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={8}>
-        Hide your student number on {code} leaderboards
+        Anonymity setting for {code}
       </TooltipContent>
     </Tooltip>
   );

@@ -328,8 +328,8 @@ function Privacy({ classes }: { classes: UserClass[] }) {
             </Link>
           }
         >
-          Leaderboards hide your student number unless you choose to show it for
-          a class.
+          Other students only see a rank and a mark, never your student number.
+          You can set anonymity per class.
         </EmptyState>
       </Card>
     </section>

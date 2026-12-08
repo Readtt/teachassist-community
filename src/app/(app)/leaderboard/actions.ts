@@ -9,6 +9,6 @@ export async function setCourseAnonymityFromClient(
   isAnonymous: boolean,
 ) {
   const result = await setCourseAnonymity(code, school, isAnonymous);
-  if (result.data) revalidatePath("/leaderboard", "layout");
+  if (result.data) revalidatePath("/", "layout");
   return result;
 }

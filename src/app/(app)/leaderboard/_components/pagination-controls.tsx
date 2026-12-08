@@ -30,9 +30,11 @@ export default function PaginationControls({
   };
 
   if (totalRecords === 0) return null;
-  const first = (currentPage - 1) * pageSize + 1;
+  const first = Math.min(totalRecords, (currentPage - 1) * pageSize + 1);
   const last = Math.min(totalRecords, currentPage * pageSize);
   const hasPrev = currentPage > 1;
+  // A saved link can point past the last page once results shrink; keep a way back.
+  const prevPage = Math.min(currentPage - 1, maxPages);
   const hasNext = currentPage < maxPages;
 
   return (
@@ -45,13 +47,13 @@ export default function PaginationControls({
         {totalRecords.toLocaleString("en-CA")}{" "}
         {totalRecords === 1 ? noun[0] : noun[1]}
       </p>
-      {maxPages > 1 && (
+      {(maxPages > 1 || currentPage > 1) && (
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground tabular hidden text-[13px] sm:inline">
             Page {currentPage} of {maxPages}
           </span>
           <Link
-            href={hasPrev ? href(currentPage - 1) : "#"}
+            href={hasPrev ? href(prevPage) : "#"}
             aria-disabled={!hasPrev}
             tabIndex={hasPrev ? undefined : -1}
             aria-label="Previous page"

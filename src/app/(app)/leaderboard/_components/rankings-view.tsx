@@ -31,12 +31,14 @@ export async function RankingsView({
 }: {
   mode: Mode;
   params: Promise<{ code: string }>;
-  searchParams: Promise<{ page?: string | string[]; school?: string }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    school?: string | string[];
+  }>;
 }) {
-  const [{ code: rawCode }, { page: pageParam, school }] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const [{ code: rawCode }, { page: pageParam, school: schoolParam }] =
+    await Promise.all([params, searchParams]);
+  const school = Array.isArray(schoolParam) ? schoolParam[0] : schoolParam;
   if (!school) redirect("/leaderboard");
   const code = decodeURIComponent(rawCode);
   const page = leaderboardPage(pageParam);
