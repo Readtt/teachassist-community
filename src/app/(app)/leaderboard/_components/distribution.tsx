@@ -145,9 +145,9 @@ export default function Distribution({
                     key={edge}
                     className={cn(
                       "absolute top-0 -translate-x-1/2",
-                      // 50 is skipped (it would crowd "<50"); phones label every 10 points.
+                      // Phones label every 10 points and skip 50, which would crowd "<50".
                       i > 1 && i % 2 === 0 && "max-sm:invisible",
-                      i === 1 && "invisible",
+                      i === 1 && "max-sm:invisible",
                     )}
                     // The first bucket spans 0–50, so it gets a "<50" label under its middle instead of a 0 tick.
                     style={{

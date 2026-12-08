@@ -102,14 +102,14 @@ export function ListSkeleton({
   columns?: boolean;
 }) {
   return (
-    <Card className="divide-y overflow-hidden">
+    <Card className="@container divide-y overflow-hidden">
       {Array.from({ length: rows }, (_, i) => (
         <div
           key={i}
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,240px)_minmax(0,1fr)_200px_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,240px)_minmax(0,1fr)_200px_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -118,16 +118,16 @@ export function ListSkeleton({
             <Line className="w-40 max-w-full" />
             <Line small className="w-20" />
             {/* Phone rows carry the mark and rank as a third line. */}
-            {columns && <Line small className="w-24" box="mt-0.5 sm:hidden" />}
+            {columns && <Line small className="w-24" box="mt-0.5 @md:hidden" />}
           </div>
           {columns && (
-            <div className="hidden sm:block">
+            <div className="hidden @md:block">
               <Line className="w-14" />
               <Line small className="w-32" box="mt-0.5" />
             </div>
           )}
           {columns && (
-            <Bone className="hidden h-6 w-36 justify-self-start rounded-full md:block" />
+            <Bone className="hidden h-6 w-36 justify-self-start rounded-full @2xl:block" />
           )}
           {columns ? (
             <Bone className="size-5 justify-self-center rounded-full" />

@@ -13,7 +13,9 @@ import {
   searchClasses,
 } from "~/server/queries";
 import { ClassRow, CourseTile } from "../../_components/class-card";
-import PaginationControls from "../_components/pagination-controls";
+import PaginationControls, {
+  PastEnd,
+} from "../_components/pagination-controls";
 import Search from "../_components/search";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +61,7 @@ export default async function Page({
           </Card>
         ) : (
           // The same rows as Overview's list view: class, mark and rank, school, grade.
-          <Card className="divide-y overflow-hidden">
+          <Card className="@container divide-y overflow-hidden">
             {classes.map((c) => (
               <ClassRow key={c.id} c={c} standing={standings[c.id]} />
             ))}
@@ -73,7 +75,9 @@ export default async function Page({
   return (
     <Shell>
       <SectionHeading title={`Results for “${query}”`} />
-      {results.results.length === 0 ? (
+      {results.results.length === 0 && results.totalCount > 0 ? (
+        <PastEnd lastPage={results.totalPages} />
+      ) : results.results.length === 0 ? (
         <Card>
           <EmptyState icon={SearchX} title="No classes found">
             Try a course code like MCV4U, a subject like Physics, or a school
@@ -104,7 +108,7 @@ export default async function Page({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <Search />
       <div className="mt-6">{children}</div>
     </div>

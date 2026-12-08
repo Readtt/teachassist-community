@@ -7,7 +7,7 @@ import { formatMark, timeAgo } from "~/lib/format";
 import { cn, schoolIdentifierToAcronym } from "~/lib/utils";
 import { MarkKind } from "../../_components/class-card";
 import type { getRankingsData } from "~/server/queries";
-import PaginationControls from "./pagination-controls";
+import PaginationControls, { PastEnd } from "./pagination-controls";
 
 type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 
@@ -52,7 +52,9 @@ export default function LeaderboardTable({
         </p>
       </div>
 
-      {data.length === 0 ? (
+      {data.length === 0 && totalRecords > 0 ? (
+        <PastEnd lastPage={maxPages} />
+      ) : data.length === 0 ? (
         <Card>
           <EmptyState icon={Trophy} title="Nobody is ranked here yet">
             Rankings appear once students in this class sign in and sync their
@@ -124,11 +126,6 @@ export default function LeaderboardTable({
                           />
                         </>
                       )}
-                      {isMe && (
-                        <Badge variant="solid" className="md:hidden">
-                          You
-                        </Badge>
-                      )}
                     </p>
                   </div>
 
@@ -150,11 +147,7 @@ export default function LeaderboardTable({
                         <span className="hidden md:inline">•••••••••</span>
                       </span>
                     )}
-                    {isMe && (
-                      <Badge variant="solid" className="hidden md:inline-flex">
-                        You
-                      </Badge>
-                    )}
+                    {isMe && <Badge variant="solid">You</Badge>}
                     {mode !== "class" && (
                       <span className="text-muted-foreground min-w-0 truncate text-xs md:hidden">
                         <span className="font-mono">{r.code}</span>

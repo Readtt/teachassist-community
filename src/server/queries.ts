@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, ilike, like, or, sql } from "drizzle-orm";
+import { and, eq, like, sql } from "drizzle-orm";
 import { cache } from "react";
 import type { z } from "zod";
 import type { leaderboardModes } from "~/common/types/leaderboard-modes";
@@ -43,45 +43,41 @@ export async function searchClasses(q: string, page = 1, limit = 10) {
 
   const offset = (page - 1) * limit;
 
-  // Get results, only include courses where the user is active
+  // One result per class (code + school). A class matches when its code, school or any
+  // student's course name matches, and its count covers every active student in it.
+  const pattern = `%${q}%`;
+  const matches = sql`bool_or(${course.code} ILIKE ${pattern} OR ${course.name} ILIKE ${pattern} OR ${course.schoolIdentifier} ILIKE ${pattern})`;
   const results = await db
     .select({
       code: course.code,
-      name: course.name,
+      name: sql<string | null>`max(${course.name})`,
       schoolIdentifier: course.schoolIdentifier,
       students: sql<number>`count(distinct ${course.userId})::int`,
     })
     .from(course)
     .innerJoin(user, eq(course.userId, user.id))
-    .where(
-      and(
-        eq(user.isActive, true),
-        or(
-          ilike(course.code, `%${q}%`),
-          ilike(course.name, `%${q}%`),
-          ilike(course.schoolIdentifier, `%${q}%`),
-        ),
-      ),
-    )
-    .groupBy(course.code, course.name, course.schoolIdentifier)
+    .where(eq(user.isActive, true))
+    .groupBy(course.code, course.schoolIdentifier)
+    .having(matches)
     // Fully ordered so pages never repeat or skip a class.
-    .orderBy(course.code, course.schoolIdentifier, course.name)
+    .orderBy(course.code, course.schoolIdentifier)
     .limit(limit)
     .offset(offset);
 
-  // Count total distinct rows (raw SQL for composite count), only for active users
+  // Same groups as above, counted for pagination.
   const countResult = await db.execute(
     sql`
       SELECT COUNT(*) FROM (
-        SELECT DISTINCT c.code, c.name, c.school_identifier
+        SELECT c.code, c.school_identifier
         FROM ${course} AS c
         INNER JOIN ${user} AS u ON c.user_id = u.id
         WHERE u.is_active = true
-          AND (
-            c.code ILIKE ${`%${q}%`}
-            OR c.name ILIKE ${`%${q}%`}
-            OR c.school_identifier ILIKE ${`%${q}%`}
-          )
+        GROUP BY c.code, c.school_identifier
+        HAVING bool_or(
+          c.code ILIKE ${pattern}
+          OR c.name ILIKE ${pattern}
+          OR c.school_identifier ILIKE ${pattern}
+        )
       ) AS subquery;
     `,
   );

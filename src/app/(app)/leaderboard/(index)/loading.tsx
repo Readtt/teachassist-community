@@ -5,7 +5,7 @@ export default function Loading() {
     <div
       role="status"
       aria-label="Loading classes"
-      className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6"
+      className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6"
     >
       <Bone className="h-10 w-full rounded-md" />
       {/* Same line boxes as the "Your classes" heading and note, so the list starts at the same y. */}

@@ -1,10 +1,44 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileQuestion } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { EmptyState } from "~/components/empty-state";
 import { buttonVariants } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
+
+function usePageHref() {
+  const searchParams = useSearchParams();
+  return (page: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", page.toString());
+    return `?${params.toString()}`;
+  };
+}
+
+// A saved link can point past the last page once results shrink: say so and link back.
+export function PastEnd({ lastPage }: { lastPage: number }) {
+  const href = usePageHref();
+  return (
+    <Card>
+      <EmptyState
+        icon={FileQuestion}
+        title="This page is empty"
+        action={
+          <Link
+            href={href(lastPage)}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Go to page {lastPage}
+          </Link>
+        }
+      >
+        The results end on page {lastPage}.
+      </EmptyState>
+    </Card>
+  );
+}
 
 type PaginationControlsProps = {
   currentPage: number;
@@ -21,21 +55,13 @@ export default function PaginationControls({
   pageSize,
   noun = ["result", "results"],
 }: PaginationControlsProps) {
-  const searchParams = useSearchParams();
+  const href = usePageHref();
 
-  const href = (page: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", page.toString());
-    return `?${params.toString()}`;
-  };
-
-  if (totalRecords === 0) return null;
-  const pastEnd = currentPage > maxPages;
+  // Past the last page, PastEnd takes the list's place and links back.
+  if (totalRecords === 0 || currentPage > maxPages) return null;
   const first = (currentPage - 1) * pageSize + 1;
   const last = Math.min(totalRecords, currentPage * pageSize);
   const hasPrev = currentPage > 1;
-  // A saved link can point past the last page once results shrink; keep a way back.
-  const prevPage = Math.min(currentPage - 1, maxPages);
   const hasNext = currentPage < maxPages;
 
   return (
@@ -44,17 +70,15 @@ export default function PaginationControls({
       className="flex items-center justify-between gap-3 pt-3"
     >
       <p className="text-muted-foreground tabular text-[13px]">
-        {pastEnd
-          ? `Page ${currentPage} is past the end. There are ${maxPages} page${maxPages === 1 ? "" : "s"}.`
-          : `${first.toLocaleString("en-CA")}–${last.toLocaleString("en-CA")} of ${totalRecords.toLocaleString("en-CA")} ${totalRecords === 1 ? noun[0] : noun[1]}`}
+        {`${first.toLocaleString("en-CA")}–${last.toLocaleString("en-CA")} of ${totalRecords.toLocaleString("en-CA")} ${totalRecords === 1 ? noun[0] : noun[1]}`}
       </p>
-      {(maxPages > 1 || currentPage > 1) && (
+      {maxPages > 1 && (
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground tabular hidden text-[13px] sm:inline">
             Page {currentPage} of {maxPages}
           </span>
           <Link
-            href={hasPrev ? href(prevPage) : "#"}
+            href={hasPrev ? href(currentPage - 1) : "#"}
             aria-disabled={!hasPrev}
             tabIndex={hasPrev ? undefined : -1}
             aria-label="Previous page"

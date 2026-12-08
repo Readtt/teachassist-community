@@ -178,7 +178,7 @@ export default function Dashboard({
               ))}
             </div>
           ) : (
-            <Card className="divide-y overflow-hidden">
+            <Card className="@container divide-y overflow-hidden">
               {visible.map((c) => (
                 <ClassRow key={c.id} c={c} standing={standings[c.id]} />
               ))}
@@ -269,7 +269,11 @@ function Summary({
           Summary
         </h2>
         <Card>
-          <EmptyState icon={Percent} title="No average yet">
+          <EmptyState
+            icon={Percent}
+            title="No average yet"
+            className="max-lg:py-8"
+          >
             Your term average appears here once a teacher posts a mark and you
             sync.
           </EmptyState>

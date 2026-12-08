@@ -112,7 +112,7 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,240px)_minmax(0,1fr)_200px_32px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,240px)_minmax(0,1fr)_200px_32px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
@@ -120,8 +120,8 @@ export function ClassRow({
         <p className="text-muted-foreground truncate text-[13px]">
           <span className="font-mono">{c.code}</span> · {roomLabel(c.room)}
         </p>
-        {/* Phones drop the middle column, so its mark and rank move under the name. */}
-        <p className="text-muted-foreground mt-0.5 truncate text-[13px] sm:hidden">
+        {/* Narrow lists drop the middle column, so its mark and rank move under the name. */}
+        <p className="text-muted-foreground mt-0.5 truncate text-[13px] @md:hidden">
           {c.overallMark == null ? (
             "No mark yet"
           ) : (
@@ -144,12 +144,12 @@ export function ClassRow({
           )}
         </p>
       </div>
-      <div className="hidden min-w-0 sm:block">
+      <div className="hidden min-w-0 @md:block">
         <MarkLines c={c} standing={standing} />
       </div>
       <Badge
         variant="chip"
-        className="hidden max-w-full justify-self-start md:inline-flex"
+        className="hidden max-w-full justify-self-start @2xl:inline-flex"
       >
         <School aria-hidden />
         <span className="truncate">
