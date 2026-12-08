@@ -1,0 +1,156 @@
+import { BookOpen, ChevronRight, SearchX } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { EmptyState } from "~/components/empty-state";
+import { Card } from "~/components/ui/card";
+import { formatMark } from "~/lib/format";
+import { leaderboardHref, leaderboardPage } from "~/lib/leaderboard-navigation";
+import { cn, schoolIdentifierToAcronym } from "~/lib/utils";
+import { getUserClasses, searchClasses } from "~/server/queries";
+import { CourseTile } from "../../_components/class-card";
+import PaginationControls from "../_components/pagination-controls";
+import Search from "../_components/search";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Leaderboard" };
+
+const PAGE_SIZE = 10;
+
+type Row = {
+  key: string;
+  code: string;
+  name: string | null;
+  school: string;
+  mark?: string | null;
+};
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; page?: string | string[] }>;
+}) {
+  const { q, page: pageParam } = await searchParams;
+  const query = q?.trim();
+  const page = leaderboardPage(pageParam);
+
+  if (!query) {
+    const classes = await getUserClasses();
+    return (
+      <Shell>
+        <SectionHeading
+          title="Your classes"
+          note="Open a class to see its class, school and district rankings."
+        />
+        {classes.length === 0 ? (
+          <Card>
+            <EmptyState icon={BookOpen} title="No classes yet">
+              Once Teachassist lists your classes and you sync, they&apos;ll
+              appear here. You can still search every class above.
+            </EmptyState>
+          </Card>
+        ) : (
+          <ClassList
+            rows={classes.map((c) => ({
+              key: c.id,
+              code: c.code,
+              name: c.name,
+              school: c.schoolIdentifier,
+              mark: c.overallMark,
+            }))}
+          />
+        )}
+      </Shell>
+    );
+  }
+
+  const results = await searchClasses(query, page, PAGE_SIZE);
+  return (
+    <Shell>
+      <SectionHeading title={`Results for “${query}”`} />
+      {results.results.length === 0 ? (
+        <Card>
+          <EmptyState icon={SearchX} title="No classes found">
+            Try a course code like MCV4U, a subject like Physics, or a school
+            name.
+          </EmptyState>
+        </Card>
+      ) : (
+        <ClassList
+          rows={results.results.map((c) => ({
+            key: `${c.code}|${c.schoolIdentifier}|${c.name ?? ""}`,
+            code: c.code,
+            name: c.name,
+            school: c.schoolIdentifier,
+          }))}
+        />
+      )}
+      <PaginationControls
+        currentPage={page}
+        maxPages={results.totalPages}
+        totalRecords={results.totalCount}
+        pageSize={PAGE_SIZE}
+        noun={["class", "classes"]}
+      />
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
+      <Search />
+      <div className="mt-6">{children}</div>
+    </div>
+  );
+}
+
+function SectionHeading({ title, note }: { title: string; note?: string }) {
+  return (
+    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <h1 className="text-sm font-semibold">{title}</h1>
+      {note && <p className="text-muted-foreground text-[13px]">{note}</p>}
+    </div>
+  );
+}
+
+// Vercel's project list view: fixed column tracks so school, mark and chevron line up on every row.
+function ClassList({ rows }: { rows: Row[] }) {
+  const withMark = rows.some((r) => r.mark !== undefined);
+  return (
+    <Card className="divide-y overflow-hidden">
+      {rows.map((r) => (
+        <Link
+          key={r.key}
+          href={leaderboardHref("class", r.code, r.school)}
+          className={cn(
+            "hover:bg-secondary/60 focus-visible:ring-ring grid items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset",
+            withMark
+              ? "grid-cols-[32px_minmax(0,1fr)_64px_16px] md:grid-cols-[32px_minmax(0,22rem)_minmax(0,1fr)_72px_16px]"
+              : "grid-cols-[32px_minmax(0,1fr)_16px] md:grid-cols-[32px_minmax(0,22rem)_minmax(0,1fr)_16px]",
+          )}
+        >
+          <CourseTile code={r.code} />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{r.name ?? r.code}</p>
+            <p className="text-muted-foreground truncate text-[12px]">
+              <span className="font-mono">{r.code}</span>
+              <span className="md:hidden">
+                {" "}
+                · {schoolIdentifierToAcronym(r.school)}
+              </span>
+            </p>
+          </div>
+          <p className="text-muted-foreground hidden truncate text-[13px] md:block">
+            {r.school}
+          </p>
+          {withMark && (
+            <span className="tabular text-right text-sm font-medium">
+              {formatMark(r.mark ?? null)}
+            </span>
+          )}
+          <ChevronRight aria-hidden className="text-muted-foreground size-4" />
+        </Link>
+      ))}
+    </Card>
+  );
+}

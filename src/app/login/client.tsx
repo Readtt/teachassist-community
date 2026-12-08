@@ -1,16 +1,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Github } from "lucide-react";
+import { ArrowUpRight, CircleAlert, GithubIcon, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { type z } from "zod";
 import { loginSchema } from "~/common/types/client-login";
-import { Button } from "~/components/ui/button";
+import { LogoMark } from "~/components/brand";
+import { Button, buttonVariants } from "~/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -18,11 +19,20 @@ import {
 } from "~/components/ui/form";
 import { Input } from "~/components/ui/input";
 import { authClient } from "~/lib/auth-client";
-import { schoolIdentifierToAcronym, studentIdToEmail } from "~/lib/utils";
-import Logo from "../_components/logo";
+import { cn, schoolIdentifierToAcronym, studentIdToEmail } from "~/lib/utils";
 import { doesUserExistByEmail } from "./actions";
 
-const MAX_SCHOOLS_SHOWN = 10;
+const GITHUB_URL = "https://github.com/Readtt/teachassist-community";
+const TEACHASSIST_URL = "https://ta.yrdsb.ca/";
+const MAX_SCHOOLS_SHOWN = 6;
+
+// Sign-in talks to Teachassist and syncs marks before it returns, so say what is happening.
+const PROGRESS = [
+  "Checking your account…",
+  "Signing in to Teachassist…",
+  "Fetching your marks…",
+  "Almost there…",
+];
 
 export default function Login({
   TRUSTED_SCHOOLS,
@@ -30,13 +40,21 @@ export default function Login({
   TRUSTED_SCHOOLS: string[];
 }) {
   const router = useRouter();
+  const [step, setStep] = useState(0);
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      studentId: "",
-      password: "",
-    },
+    defaultValues: { studentId: "", password: "" },
   });
+  const submitting = form.formState.isSubmitting;
+
+  useEffect(() => {
+    if (!submitting) return setStep(0);
+    const id = setInterval(
+      () => setStep((s) => Math.min(s + 1, PROGRESS.length - 1)),
+      3500,
+    );
+    return () => clearInterval(id);
+  }, [submitting]);
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
     form.clearErrors("root");
@@ -73,153 +91,154 @@ export default function Login({
   const remainingSchools = TRUSTED_SCHOOLS.length - shownSchools.length;
 
   return (
-    <main className="flex min-h-svh items-center">
-      <div className="container px-5 lg:px-8 xl:px-24">
-        <div className="grid lg:grid-cols-2">
-          <div className="relative py-8 lg:py-10">
-            <div className="mx-auto my-auto flex h-full w-full max-w-md flex-col justify-center gap-4 sm:p-6">
-              <div className="mb-6 flex flex-col items-center gap-2 text-center">
-                <Logo className="h-8 w-8" />
-                <h1 className="text-xl font-bold">Teachassist Community</h1>
-                <p className="text-muted-foreground text-sm">
-                  Sign in to see your grades and class averages.
-                </p>
-                <p className="text-muted-foreground text-sm italic">
-                  All rankings are anonymous — no names shown.
-                </p>
-              </div>
+    <div className="bg-background flex min-h-svh flex-col">
+      <header className="flex h-16 items-center justify-between px-4 sm:px-6">
+        <span className="flex items-center gap-2 font-semibold tracking-tight">
+          <LogoMark className="size-7" />
+          <span className="max-sm:sr-only">TA Community</span>
+        </span>
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <GithubIcon aria-hidden /> GitHub
+        </a>
+      </header>
 
-              <Form {...form}>
-                <form
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  className="space-y-4"
+      <main className="flex flex-1 flex-col items-center px-6 pt-[8vh] pb-12 sm:pt-[12vh]">
+        <div className="w-full max-w-[320px]">
+          <h1 className="text-center text-[28px] leading-tight font-semibold tracking-tight sm:text-[32px]">
+            Log in to TA Community
+          </h1>
+          <p className="text-muted-foreground mt-2 text-center text-sm text-balance">
+            See your Teachassist marks and where you rank, anonymously.
+          </p>
+
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="mt-8 flex flex-col gap-3"
+              noValidate
+            >
+              <FormField
+                control={form.control}
+                name="studentId"
+                render={({ field }) => (
+                  <FormItem className="gap-1.5">
+                    <FormLabel className="sr-only">Student number</FormLabel>
+                    <FormControl>
+                      <Input
+                        autoComplete="username"
+                        inputMode="numeric"
+                        maxLength={9}
+                        autoFocus
+                        placeholder="Student number"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-[13px]" />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem className="gap-1.5">
+                    <FormLabel className="sr-only">
+                      Teachassist password
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        autoComplete="current-password"
+                        placeholder="Teachassist password"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-[13px]" />
+                  </FormItem>
+                )}
+              />
+              {form.formState.errors.root && (
+                <p
+                  role="alert"
+                  className="text-destructive flex items-start gap-1.5 text-[13px]"
                 >
-                  <FormField
-                    control={form.control}
-                    name="studentId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Student Number</FormLabel>
-                        <FormControl>
-                          <Input
-                            autoComplete="username"
-                            inputMode="numeric"
-                            required
-                            placeholder="123456789"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          Your 9-digit YRDSB student number
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Password</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="password"
-                            autoComplete="current-password"
-                            required
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          Your Teachassist password
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <p className="text-muted-foreground text-sm">
-                    This independent app signs in to Teachassist for you and
-                    stores your encrypted password for future grade syncs. You
-                    can also use the{" "}
-                    <a
-                      className="text-foreground underline underline-offset-2"
-                      href="https://ta.yrdsb.ca/"
-                    >
-                      official Teachassist portal
-                    </a>
-                    .
-                  </p>
-                  {form.formState.errors.root && (
-                    <p
-                      role="alert"
-                      className="text-sm font-medium text-red-700 dark:text-red-400"
-                    >
-                      {form.formState.errors.root.message}
-                    </p>
-                  )}
-                  <Button
-                    isLoading={form.formState.isSubmitting}
-                    type="submit"
-                    variant={"highlight"}
-                    className="w-full"
-                  >
-                    Sign in
-                  </Button>
-                </form>
-              </Form>
-
-              <a
-                href="https://github.com/Readtt/teachassist-community"
-                className="text-muted-foreground hover:text-foreground inline-flex items-center justify-center gap-2 text-xs"
-              >
-                <Github aria-hidden className="size-4" />
-                View on GitHub
-              </a>
-
-              {TRUSTED_SCHOOLS.length > 0 && (
-                <div className="text-muted-foreground space-y-1 text-center text-xs">
-                  <p>
-                    Trusted by students from {TRUSTED_SCHOOLS.length}+ schools:
-                  </p>
-                  <ul className="mt-2 flex flex-wrap justify-center gap-x-2 gap-y-1">
-                    {shownSchools.map((school) => (
-                      <li key={school} className="bg-muted rounded px-2 py-0.5">
-                        {schoolIdentifierToAcronym(school)}
-                      </li>
-                    ))}
-                    {remainingSchools > 0 && (
-                      <li className="bg-muted rounded px-2 py-0.5">
-                        +{remainingSchools} more
-                      </li>
-                    )}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="bg-background/70 relative hidden h-full max-h-screen overflow-clip rounded-md border lg:block">
-            <div className="absolute inset-0 -z-10 overflow-hidden">
-              <div className="absolute top-0 -left-4 h-32 w-64 rounded-full bg-purple-500/70 blur-3xl" />
-              <div className="absolute top-2 left-48 h-24 w-48 rounded-full bg-blue-500/70 blur-3xl" />
-              <div className="absolute top-0 right-32 h-32 w-64 rounded-full bg-pink-500/70 blur-3xl" />
-              <div className="absolute bottom-32 -left-8 h-48 w-72 rounded-full bg-green-500/70 blur-3xl" />
-              <div className="absolute right-16 -bottom-8 h-40 w-80 rounded-full bg-yellow-500/70 blur-3xl" />
-            </div>
-            <div className="flex h-full flex-col items-center justify-center space-y-4 p-8 text-center">
-              <h2 className="text-4xl font-bold tracking-tight">
-                Welcome to Teachassist Community!
-              </h2>
-              <div className="max-w-md space-y-4">
-                <p className="text-muted-foreground text-lg">
-                  Track your grades, view class averages, and compare your
-                  performance with other students - all in one place.
+                  <CircleAlert aria-hidden className="mt-px size-4 shrink-0" />
+                  {form.formState.errors.root.message}
                 </p>
-              </div>
-            </div>
-          </div>
+              )}
+              <Button type="submit" isLoading={submitting} className="w-full">
+                {submitting ? PROGRESS[step] : "Continue"}
+              </Button>
+            </form>
+          </Form>
+
+          <div className="my-6 border-t" />
+
+          <a
+            href={TEACHASSIST_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: "outline" }), "w-full")}
+          >
+            Open the official Teachassist <ArrowUpRight aria-hidden />
+          </a>
+
+          <p className="text-muted-foreground mt-6 text-center text-[13px]">
+            New here? Signing in creates your account.
+          </p>
+          <p className="text-muted-foreground mt-3 text-center text-xs text-balance">
+            <Lock aria-hidden className="-mt-0.5 mr-1 inline size-3.5" />
+            An independent app. Your password is encrypted and only used to sync
+            your marks.
+          </p>
         </div>
-      </div>
-    </main>
+      </main>
+
+      <footer className="text-muted-foreground flex flex-col items-center gap-3 px-6 pb-8 text-xs">
+        {TRUSTED_SCHOOLS.length > 0 && (
+          <div className="flex flex-col items-center gap-2">
+            <p>Used by students at {TRUSTED_SCHOOLS.length} schools</p>
+            <ul className="flex max-w-md flex-wrap justify-center gap-1.5">
+              {shownSchools.map((school) => (
+                <li
+                  key={school}
+                  className="bg-secondary text-foreground rounded-full px-2 py-0.5"
+                >
+                  {schoolIdentifierToAcronym(school)}
+                </li>
+              ))}
+              {remainingSchools > 0 && (
+                <li className="bg-secondary rounded-full px-2 py-0.5">
+                  +{remainingSchools} more
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
+        <nav aria-label="Links" className="flex gap-3">
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
+            Open source
+          </a>
+          <a
+            href={TEACHASSIST_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
+            Teachassist
+          </a>
+        </nav>
+      </footer>
+    </div>
   );
 }

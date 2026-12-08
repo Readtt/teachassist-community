@@ -1,33 +1,32 @@
-import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import { type LucideIcon } from "lucide-react";
+import * as React from "react";
 
+import { Spinner } from "~/components/ui/spinner";
 import { cn } from "~/lib/utils";
-import { Loader2, type LucideIcon } from "lucide-react";
 
 const buttonVariants = cva(
-  "cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow,opacity] outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 aria-disabled:pointer-events-none aria-disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          "bg-primary text-primary-foreground hover:bg-primary/85 dark:hover:bg-primary/90",
+        brand: "bg-brand text-brand-foreground hover:bg-[#0060d1]",
         outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
-        ghost:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
-        highlight: "bg-blue-600 text-white shadow-xs hover:bg-blue-600/80",
+          "border-border-strong bg-card text-foreground border shadow-[0_1px_1px_rgba(0,0,0,0.02)] hover:bg-secondary",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
+        ghost: "text-foreground hover:bg-accent",
+        destructive: "bg-danger text-white hover:bg-danger/90",
+        link: "text-brand-text h-auto px-0 underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        sm: "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
-        lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
-        icon: "size-9",
+        default: "h-10 px-3.5",
+        sm: "h-8 px-2.5 text-[13px]",
+        lg: "h-12 px-5 text-base",
+        icon: "size-10",
+        "icon-sm": "size-8",
       },
     },
     defaultVariants: {
@@ -43,7 +42,7 @@ function Button({
   size,
   asChild = false,
   isLoading = false,
-  LoadingIcon = Loader2,
+  LoadingIcon,
   children,
   ...props
 }: React.ComponentProps<"button"> &
@@ -52,20 +51,32 @@ function Button({
     isLoading?: boolean;
     LoadingIcon?: LucideIcon;
   }) {
-  const Comp = asChild ? Slot : "button";
+  const classes = cn(buttonVariants({ variant, size, className }));
+
+  if (asChild) {
+    return (
+      <Slot data-slot="button" className={classes} {...props}>
+        {children}
+      </Slot>
+    );
+  }
 
   return (
-    <Comp
+    <button
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      disabled={isLoading || props.disabled}
+      className={classes}
+      aria-busy={isLoading || undefined}
       {...props}
+      disabled={isLoading || props.disabled}
     >
-      <div className="flex items-center gap-2">
-        {isLoading && <LoadingIcon className="h-4 w-4 animate-spin" />}
-        {children}
-      </div>
-    </Comp>
+      {isLoading &&
+        (LoadingIcon ? (
+          <LoadingIcon aria-hidden className="animate-spin" />
+        ) : (
+          <Spinner />
+        ))}
+      {children}
+    </button>
   );
 }
 

@@ -1,0 +1,133 @@
+import { School } from "lucide-react";
+import Link from "next/link";
+import { GradeRing } from "~/components/grade";
+import { Badge } from "~/components/ui/badge";
+import { courseMonogram, formatMark } from "~/lib/format";
+import { leaderboardHref } from "~/lib/leaderboard-navigation";
+import { cn, schoolIdentifierToAcronym } from "~/lib/utils";
+import type { getUserClasses } from "~/server/queries";
+
+export type UserClass = Awaited<ReturnType<typeof getUserClasses>>[number];
+export type Standing = { rank: number; total: number } | undefined;
+
+function roomLabel(room: string) {
+  return /^\d+$/.test(room) ? `Room ${room}` : room;
+}
+
+export function MarkKind({
+  isFinal,
+  isMidterm,
+}: {
+  isFinal: boolean;
+  isMidterm: boolean;
+}) {
+  if (isFinal) return <Badge variant="danger">Final</Badge>;
+  if (isMidterm) return <Badge variant="warning">Midterm</Badge>;
+  return null;
+}
+
+function standingText(c: UserClass, standing: Standing) {
+  if (c.overallMark == null) return "No mark posted yet";
+  if (!standing) return "View class leaderboard";
+  return `#${standing.rank} of ${standing.total} in your class`;
+}
+
+export function CourseTile({
+  code,
+  className,
+}: {
+  code: string;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "bg-secondary text-foreground inline-flex size-8 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold tracking-wide",
+        className,
+      )}
+    >
+      {courseMonogram(code)}
+    </span>
+  );
+}
+
+// Modelled on the Vercel project card: identity row, repo chip, last-commit line.
+export function ClassCard({
+  c,
+  standing,
+}: {
+  c: UserClass;
+  standing: Standing;
+}) {
+  return (
+    <Link
+      href={leaderboardHref("class", c.code, c.schoolIdentifier)}
+      className="bg-card focus-visible:ring-ring group flex flex-col gap-3 rounded-xl border p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] outline-none hover:border-[#c9c9c9] hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)] focus-visible:ring-2 dark:shadow-none dark:hover:border-[#454545]"
+    >
+      <div className="flex items-start gap-3">
+        <CourseTile code={c.code} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{c.name ?? c.code}</p>
+          <p className="text-muted-foreground truncate text-[13px]">
+            {c.code} · {roomLabel(c.room)}
+          </p>
+        </div>
+        <GradeRing mark={c.overallMark} />
+      </div>
+      <Badge variant="chip" className="max-w-full">
+        <School aria-hidden />
+        <span className="truncate">
+          {schoolIdentifierToAcronym(c.schoolIdentifier)} · Period {c.block}
+        </span>
+      </Badge>
+      <div className="mt-auto">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <span className="tabular">{formatMark(c.overallMark)}</span>
+          <MarkKind isFinal={c.isFinal} isMidterm={c.isMidterm} />
+        </p>
+        <p className="text-muted-foreground mt-0.5 text-[13px]">
+          {standingText(c, standing)}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+// The same class in Vercel's list view: one dense row per class.
+export function ClassRow({
+  c,
+  standing,
+}: {
+  c: UserClass;
+  standing: Standing;
+}) {
+  return (
+    <Link
+      href={leaderboardHref("class", c.code, c.schoolIdentifier)}
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_auto_auto]"
+    >
+      <CourseTile code={c.code} />
+      <div className="min-w-0">
+        <p className="truncate text-sm font-medium">{c.name ?? c.code}</p>
+        <p className="text-muted-foreground truncate text-[13px]">
+          {c.code} · {roomLabel(c.room)}
+        </p>
+      </div>
+      <div className="hidden min-w-0 sm:block">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <span className="tabular">{formatMark(c.overallMark)}</span>
+          <MarkKind isFinal={c.isFinal} isMidterm={c.isMidterm} />
+        </p>
+        <p className="text-muted-foreground truncate text-[13px]">
+          {standingText(c, standing)}
+        </p>
+      </div>
+      <Badge variant="chip" className="hidden md:inline-flex">
+        <School aria-hidden />
+        {schoolIdentifierToAcronym(c.schoolIdentifier)} · P{c.block}
+      </Badge>
+      <GradeRing mark={c.overallMark} />
+    </Link>
+  );
+}

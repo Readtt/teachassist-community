@@ -1,20 +1,20 @@
 import "server-only";
 
 import { and, eq, ilike, like, or, sql } from "drizzle-orm";
-import { headers } from "next/headers";
+import { cache } from "react";
 import type { z } from "zod";
 import type { leaderboardModes } from "~/common/types/leaderboard-modes";
 import { classCodeToGlobalCode } from "~/lib/utils";
-import { auth } from "./auth";
 import { db } from "./db";
 import { course, user } from "./db/schema";
+import { getSession } from "./session";
 
 export async function setCourseAnonymity(
   code: string,
   school: string,
   isAnonymous: boolean,
 ) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
   if (!session)
     return { error: "Sign in to change your leaderboard settings." };
   if (typeof isAnonymous !== "boolean")
@@ -39,7 +39,7 @@ export async function setCourseAnonymity(
 
 // TODO: change code so that it just shows courses that have at least one active user (current code works)
 export async function searchClasses(q: string, page = 1, limit = 10) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
   if (!session) {
     throw new Error("You must be logged in to perform this action.");
   }
@@ -65,7 +65,8 @@ export async function searchClasses(q: string, page = 1, limit = 10) {
         ),
       ),
     )
-    .orderBy(course.code)
+    // Fully ordered so pages never repeat or skip a class.
+    .orderBy(course.code, course.schoolIdentifier, course.name)
     .limit(limit)
     .offset(offset);
 
@@ -96,6 +97,14 @@ export async function searchClasses(q: string, page = 1, limit = 10) {
   };
 }
 
+const MARK_BUCKETS = [
+  { from: 0, to: 50 },
+  ...Array.from({ length: 10 }, (_, i) => ({
+    from: 50 + i * 5,
+    to: 55 + i * 5,
+  })),
+];
+
 export async function getRankingsData({
   mode,
   code,
@@ -109,7 +118,7 @@ export async function getRankingsData({
   page?: number;
   pageSize?: number;
 }) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
   if (!session)
     throw new Error("You must be logged in to perform this action.");
 
@@ -181,6 +190,8 @@ export async function getRankingsData({
           THEN ${user.studentId}
           ELSE NULL 
         END`.as("studentId"),
+          // Lets the page mark the signed-in student's own row, even while they are anonymous.
+          isMe: sql<boolean>`${course.userId} = ${session.user.id}`.as("isMe"),
           schoolIdentifier: course.schoolIdentifier,
           lastSyncedAt: user.lastSyncedAt,
           isFinal: course.isFinal,
@@ -248,8 +259,18 @@ export async function getRankingsData({
   );
 
   const average = count > 0 ? sum / count : null;
+
+  // Marks grouped into 5-point buckets (below 50 shares one bucket) for the distribution chart.
+  const distribution = MARK_BUCKETS.map(({ from, to }) => ({
+    from,
+    to,
+    count: sortedMarks.filter((m) => {
+      const mark = Number(m.overallMark);
+      return mark >= from && (to === 100 ? mark <= to : mark < to);
+    }).length,
+  }));
   const totalCount = totalCountResult[0]?.count ?? 0;
-  const maxPages = Math.ceil(totalCount / pageSize);
+  const maxPages = Math.max(1, Math.ceil(Number(totalCount) / pageSize));
 
   // --- Return formatted ranking data and student info ---
   return {
@@ -261,14 +282,17 @@ export async function getRankingsData({
       },
       average,
       rankings: rankedCourses,
-      totalStudents: totalCount,
+      totalStudents: Number(totalCount),
+      rankedStudents: sortedMarks.length,
       maxPages,
+      distribution,
+      className: studentCourse?.name ?? null,
     },
   };
 }
 
-export async function getUserClasses() {
-  const session = await auth.api.getSession({ headers: await headers() });
+async function loadUserClasses() {
+  const session = await getSession();
   if (!session)
     throw new Error("You must be logged in to perform this action.");
 
@@ -292,10 +316,39 @@ export async function getUserClasses() {
   return courses;
 }
 
+// Cached per request: the layout and the page both need the class list.
+export const getUserClasses = cache(loadUserClasses);
+
 export async function getLastSyncedAt(userId: string) {
   const [row] = await db
     .select({ lastSyncedAt: user.lastSyncedAt })
     .from(user)
     .where(eq(user.id, userId));
   return row?.lastSyncedAt ?? null;
+}
+
+// Where the signed-in student sits in each of their own classes (same code and school).
+export async function getUserClassStandings() {
+  const session = await getSession();
+  if (!session)
+    throw new Error("You must be logged in to perform this action.");
+
+  const rows = await db.execute<{
+    id: string;
+    rank: string;
+    total: string;
+  }>(sql`
+    SELECT c.id,
+      (SELECT COUNT(*) FROM ${course} AS o INNER JOIN ${user} AS u ON o.user_id = u.id
+        WHERE u.is_active = true AND o.code = c.code AND o.school_identifier = c.school_identifier
+          AND o.overall_mark > c.overall_mark) + 1 AS rank,
+      (SELECT COUNT(*) FROM ${course} AS o INNER JOIN ${user} AS u ON o.user_id = u.id
+        WHERE u.is_active = true AND o.code = c.code AND o.school_identifier = c.school_identifier) AS total
+    FROM ${course} AS c
+    WHERE c.user_id = ${session.user.id} AND c.overall_mark IS NOT NULL
+  `);
+
+  return Object.fromEntries(
+    rows.map((r) => [r.id, { rank: Number(r.rank), total: Number(r.total) }]),
+  ) as Record<string, { rank: number; total: number }>;
 }

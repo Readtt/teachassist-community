@@ -5,6 +5,6 @@ export const loginSchema = z.object({
     message: "Enter your 9-digit student number.",
   }),
   password: z.string().min(1, {
-    message: "Password must be at least 1 character.",
+    message: "Enter your Teachassist password.",
   }),
 });

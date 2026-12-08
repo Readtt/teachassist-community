@@ -1,0 +1,163 @@
+import { BarChart3 } from "lucide-react";
+import { EmptyState } from "~/components/empty-state";
+import { cn } from "~/lib/utils";
+
+type Bucket = { from: number; to: number; count: number };
+
+// Mark distribution in the chart slot of Vercel's Analytics card: thin gridlines,
+// small axis labels, and the bucket holding your mark in brand blue.
+export default function Distribution({
+  buckets,
+  myMark,
+  average,
+}: {
+  buckets: Bucket[];
+  myMark: number | null;
+  average: number | null;
+}) {
+  const max = Math.max(1, ...buckets.map((b) => b.count));
+  const ticks = niceTicks(max);
+  const top = ticks[ticks.length - 1]!;
+  const total = buckets.reduce((s, b) => s + b.count, 0);
+  const mine =
+    myMark == null
+      ? -1
+      : buckets.findIndex(
+          (b) =>
+            myMark >= b.from && (b.to === 100 ? myMark <= 100 : myMark < b.to),
+        );
+
+  return (
+    <figure className="px-4 pt-4 pb-3">
+      <figcaption className="text-muted-foreground mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span>Mark distribution</span>
+        {total > 0 && (
+          <span className="flex items-center gap-3">
+            {mine >= 0 && (
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className="bg-brand size-2 rounded-sm" /> Your
+                range
+              </span>
+            )}
+            {average != null && (
+              <span className="tabular">Average {average.toFixed(1)}%</span>
+            )}
+          </span>
+        )}
+      </figcaption>
+      {total === 0 ? (
+        <EmptyState
+          icon={BarChart3}
+          title="No marks posted yet"
+          className="py-8"
+        >
+          The distribution appears once students here have a mark.
+        </EmptyState>
+      ) : (
+        <div className="mt-11 grid grid-cols-[28px_1fr] gap-2">
+          <div className="text-muted-foreground tabular relative h-44 text-[11px] sm:h-52">
+            {ticks.map((t) => (
+              <span
+                key={t}
+                className="absolute right-0"
+                style={{
+                  bottom: `${(t / top) * 100}%`,
+                  transform: "translateY(50%)",
+                }}
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+          <div>
+            <div className="relative h-44 sm:h-52">
+              {ticks.map((t) => (
+                <span
+                  key={t}
+                  aria-hidden
+                  className="bg-chart-grid absolute inset-x-0 h-px"
+                  style={{ bottom: `${(t / top) * 100}%` }}
+                />
+              ))}
+              <ol
+                aria-label="Number of students in each mark range"
+                className="absolute inset-0 grid items-end gap-1 sm:gap-1.5"
+                style={{
+                  gridTemplateColumns: `repeat(${buckets.length}, minmax(0, 1fr))`,
+                }}
+              >
+                {buckets.map((b, i) => (
+                  <li
+                    key={b.from}
+                    aria-label={`${label(b)}: ${b.count} student${b.count === 1 ? "" : "s"}${i === mine ? " (your range)" : ""}`}
+                    className="relative flex h-full items-end"
+                  >
+                    {i === mine && (
+                      <span
+                        className="bg-foreground text-background absolute left-1/2 z-10 -translate-x-1/2 rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap"
+                        style={{
+                          bottom: `calc(${(b.count / top) * 100}% + 6px)`,
+                        }}
+                      >
+                        You
+                      </span>
+                    )}
+                    <span
+                      className={cn(
+                        "w-full rounded-t-[3px] transition-[height] duration-500",
+                        i === mine
+                          ? "bg-brand"
+                          : "bg-brand/20 dark:bg-brand/45",
+                      )}
+                      style={{
+                        height: b.count
+                          ? `max(3px, ${(b.count / top) * 100}%)`
+                          : 0,
+                      }}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div
+              aria-hidden
+              className="text-muted-foreground tabular mt-2 grid gap-1 text-[11px] sm:gap-1.5"
+              style={{
+                gridTemplateColumns: `repeat(${buckets.length}, minmax(0, 1fr))`,
+              }}
+            >
+              {buckets.map((b, i) => (
+                <span
+                  key={b.from}
+                  className={cn(
+                    "text-center",
+                    i === mine
+                      ? "text-foreground font-medium"
+                      : i % 2 === 1 && "max-sm:invisible",
+                  )}
+                >
+                  {b.from === 0 ? "<50" : b.from}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </figure>
+  );
+}
+
+function label(b: Bucket) {
+  return b.from === 0 ? "Below 50%" : `${b.from}–${b.to}%`;
+}
+
+function niceTicks(max: number) {
+  const step =
+    max <= 4 ? 1 : max <= 10 ? 2 : max <= 25 ? 5 : Math.ceil(max / 5 / 10) * 10;
+  const ticks: number[] = [];
+  for (let t = 0; t <= max + step - 1; t += step) {
+    ticks.push(t);
+    if (t >= max) break;
+  }
+  return ticks;
+}
