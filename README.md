@@ -44,9 +44,9 @@ When you sign in, your Teachassist data is automatically synced and your **curre
 -   **ORM**: [Drizzle ORM](https://orm.drizzle.team/)
 -   **Authentication**: [Better Auth](https://better-auth.dev/)
 -   **UI**: [Tailwind CSS](https://tailwindcss.com/) with [shadcn/ui](https://ui.shadcn.com/)
--   **Background Jobs**: [Trigger.dev](https://trigger.dev/)
+-   **Background Jobs**: [Vercel Cron](https://vercel.com/docs/cron-jobs) runs the nightly grade sync (`/api/cron/sync`, daily at 06:00 UTC)
 -   **Web Scraping**: [Cheerio](https://cheerio.js.org/) fetching Teachassist directly.
--   **Deployment**: Frontend on [Vercel](https://vercel.com/), Background Jobs on [Trigger.dev](https://trigger.dev/).
+-   **Deployment**: Frontend on [Vercel](https://vercel.com/), functions and the nightly sync run in Montreal (`yul1`) because Teachassist only answers Canadian IPs.
 
 ## Getting Started
 
@@ -110,7 +110,6 @@ The application should now be running at `http://localhost:3000`.
 -   `npm run lint`: Lints the project files.
 -   `npm run db:push`: Pushes the current schema to the database using Drizzle Kit.
 -   `npm run db:studio`: Opens Drizzle Studio to browse your database.
--   `npm run deploy:trigger-prod`: Deploys background jobs to Trigger.dev.
 
 ## Contributing
 

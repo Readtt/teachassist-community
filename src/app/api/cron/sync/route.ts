@@ -67,13 +67,15 @@ export async function GET(request: Request) {
           return;
         }
         try {
-          await syncTA({
+          // syncTA reports failures as { error } rather than throwing.
+          const result = await syncTA({
             bypassLimit: true,
             manualDecryptedCredentials: {
               studentId: u.studentId,
               password: decryptPassword(u.taPassword),
             },
           });
+          if (result.error) throw new Error(result.error);
           console.log(`Synced ${u.studentId}`);
           successCount++;
         } catch (error) {
