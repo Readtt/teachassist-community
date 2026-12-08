@@ -7,6 +7,7 @@ import {
   EyeOff,
   LayoutGrid,
   List,
+  Percent,
   RefreshCw,
   Search,
   SearchX,
@@ -190,12 +191,12 @@ function SyncButton() {
       // The sidebar's sync card shows this from lg up, so only smaller screens need it here.
       <p
         title="Teachassist allows one sync every 12 hours."
-        className="text-muted-foreground bg-card flex h-10 shrink-0 items-center gap-1.5 rounded-md border px-3 text-[13px] whitespace-nowrap lg:hidden"
+        className="text-muted-foreground bg-card flex h-10 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[13px] whitespace-nowrap sm:px-3 lg:hidden"
       >
         <Clock aria-hidden className="size-4" />
         <span className="tabular">
-          <span className="hidden sm:inline">Next sync in </span>
-          <span className="sm:hidden">Sync in </span>
+          {/* Phones keep the clock and time only, so the search field keeps its width. */}
+          <span className="sr-only sm:not-sr-only">Next sync in </span>
           {cooldown}
         </span>
       </p>
@@ -248,6 +249,22 @@ function Summary({
     ["Best class rank", topRank ? `#${topRank.rank} of ${topRank.total}` : "—"],
     ["Midterm · final marks", `${midterms} · ${finals}`],
   ];
+
+  // No marks yet: one empty panel instead of a card of dashes and zeros.
+  if (marked.length === 0)
+    return (
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading" className="mb-3 text-sm font-semibold">
+          Summary
+        </h2>
+        <Card>
+          <EmptyState icon={Percent} title="No average yet" className="py-7">
+            Your term average appears here once a teacher posts a mark and you
+            sync.
+          </EmptyState>
+        </Card>
+      </section>
+    );
 
   return (
     <section aria-labelledby="summary-heading">

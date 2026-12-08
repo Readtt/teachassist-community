@@ -9,7 +9,7 @@ export default function Loading() {
     >
       <Bone className="h-10 w-full rounded-md" />
       <Bone className="mt-6 mb-3 h-3.5 w-24" />
-      <ListSkeleton columns />
+      <ListSkeleton columns rows={4} />
     </div>
   );
 }

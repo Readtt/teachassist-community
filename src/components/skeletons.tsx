@@ -90,7 +90,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,280px)_minmax(0,240px)_minmax(0,1fr)_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,2fr)_minmax(0,2fr)_minmax(0,1.5fr)_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -106,7 +106,7 @@ export function ListSkeleton({
             </div>
           )}
           {columns && (
-            <Bone className="hidden h-6 w-36 justify-self-end rounded-full md:block" />
+            <Bone className="hidden h-6 w-36 rounded-full md:block" />
           )}
           {columns ? (
             <Bone className="size-8 rounded-full" />

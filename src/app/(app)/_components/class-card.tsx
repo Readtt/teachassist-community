@@ -26,10 +26,23 @@ export function MarkKind({
   return null;
 }
 
-function standingText(c: UserClass, standing: Standing) {
-  if (c.overallMark == null) return "No mark posted yet";
-  if (!standing) return "View class leaderboard";
-  return `#${standing.rank} of ${standing.total} in your class`;
+// Mark over rank. Without a mark there is one muted line, the same wording as the ranking tables.
+function MarkLines({ c, standing }: { c: UserClass; standing: Standing }) {
+  if (c.overallMark == null)
+    return <p className="text-muted-foreground text-[13px]">No mark yet</p>;
+  return (
+    <>
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <span className="tabular">{formatMark(c.overallMark)}</span>
+        <MarkKind isFinal={c.isFinal} isMidterm={c.isMidterm} />
+      </p>
+      <p className="text-muted-foreground mt-0.5 truncate text-[13px]">
+        {standing
+          ? `#${standing.rank} of ${standing.total} in your class`
+          : "View class leaderboard"}
+      </p>
+    </>
+  );
 }
 
 export function CourseTile({
@@ -82,13 +95,7 @@ export function ClassCard({
         </span>
       </Badge>
       <div className="mt-auto">
-        <p className="flex items-center gap-2 text-sm font-medium">
-          <span className="tabular">{formatMark(c.overallMark)}</span>
-          <MarkKind isFinal={c.isFinal} isMidterm={c.isMidterm} />
-        </p>
-        <p className="text-muted-foreground mt-0.5 text-[13px]">
-          {standingText(c, standing)}
-        </p>
+        <MarkLines c={c} standing={standing} />
       </div>
     </Link>
   );
@@ -105,7 +112,7 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,280px)_minmax(0,240px)_minmax(0,1fr)_32px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,2fr)_minmax(0,2fr)_minmax(0,1.5fr)_32px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
@@ -133,15 +140,12 @@ export function ClassRow({
         </p>
       </div>
       <div className="hidden min-w-0 sm:block">
-        <p className="flex items-center gap-2 text-sm font-medium">
-          <span className="tabular">{formatMark(c.overallMark)}</span>
-          <MarkKind isFinal={c.isFinal} isMidterm={c.isMidterm} />
-        </p>
-        <p className="text-muted-foreground truncate text-[13px]">
-          {standingText(c, standing)}
-        </p>
+        <MarkLines c={c} standing={standing} />
       </div>
-      <Badge variant="chip" className="hidden justify-self-end md:inline-flex">
+      <Badge
+        variant="chip"
+        className="hidden justify-self-start md:inline-flex"
+      >
         <School aria-hidden />
         {schoolIdentifierToAcronym(c.schoolIdentifier)} · Period {c.block}
       </Badge>

@@ -175,7 +175,12 @@ export async function RankingsView({
               )}
             >
               <dt className="truncate text-[13px] font-medium">{t.label}</dt>
-              <dd className="tabular mt-1 text-2xl font-semibold tracking-tight">
+              <dd
+                className={cn(
+                  "tabular mt-1 text-2xl font-semibold tracking-tight",
+                  t.value === "—" && "text-subtle font-normal",
+                )}
+              >
                 {t.value}
               </dd>
               <dd className="text-muted-foreground tabular mt-0.5 truncate text-xs">
