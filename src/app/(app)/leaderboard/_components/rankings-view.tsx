@@ -111,7 +111,7 @@ export async function RankingsView({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 *:max-w-5xl sm:px-6 sm:py-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <CourseTile code={code} className="size-9" />

@@ -107,7 +107,7 @@ export default async function Page({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 *:max-w-5xl sm:px-6 sm:py-6">
       <Search />
       <div className="mt-6">{children}</div>
     </div>
