@@ -21,16 +21,24 @@ export default function StatCard(stat: {
   return (
     <Card className="gap-2 py-4 pb-6">
       <CardHeader>
-        <CardTitle className="capitalize flex flex-1 items-center justify-between text-lg tracking-tight gap-1">
+        <CardTitle className="flex flex-1 items-center justify-between gap-1 text-lg tracking-tight capitalize">
           {stat.title}
           <stat.icon
+            aria-hidden
             className={`bg-muted h-8 w-8 rounded-full p-1.5 text-white ${stat.iconColor}`}
           />
         </CardTitle>
         <CardDescription>{stat.description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <h1 className={cn("text-2xl font-semibold", stat.valueTextColor)}>{stat.value} {stat.subValue && (<span className="text-muted-foreground text-xs">{stat.subValue}</span>)}</h1>
+        <p className={cn("text-2xl font-semibold", stat.valueTextColor)}>
+          {stat.value}{" "}
+          {stat.subValue && (
+            <span className="text-muted-foreground text-xs">
+              {stat.subValue}
+            </span>
+          )}
+        </p>
       </CardContent>
     </Card>
   );
