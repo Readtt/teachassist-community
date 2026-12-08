@@ -200,11 +200,12 @@ export default function Login({
             Open the official Teachassist <ArrowUpRight aria-hidden />
           </a>
 
-          {/* One helper line under the buttons, like the reference. */}
-          <p className="text-muted-foreground mt-6 text-center text-[13px] text-balance">
+          {/* Two short helper lines under the buttons, like the reference. */}
+          <p className="text-muted-foreground mt-6 text-center text-[13px] leading-5">
             <Lock aria-hidden className="-mt-0.5 mr-1 inline size-3.5" />
-            New here? Signing in creates your account. Your password is
-            encrypted and only used to sync your marks.
+            New here? Signing in creates your account.
+            <br />
+            Your password is only used to sync your marks.
           </p>
         </div>
       </main>

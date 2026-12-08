@@ -122,7 +122,7 @@ export default function Distribution({
                         "w-full rounded-t-[3px] transition-[height] duration-500",
                         i === mine
                           ? "bg-brand"
-                          : "bg-brand/20 dark:bg-brand/45",
+                          : "bg-brand/20 dark:bg-brand/25",
                       )}
                       style={{
                         height: b.count

@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, SearchX } from "lucide-react";
+import { BookOpen, ChevronRight, School, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "~/components/empty-state";
@@ -107,7 +107,7 @@ export default async function Page({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 *:max-w-5xl sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
       <Search />
       <div className="mt-6">{children}</div>
     </div>
@@ -123,8 +123,8 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
   );
 }
 
-// Search hits share a course name, so each row leads with what tells it apart: the
-// section and school. The course name and enrolment sit underneath.
+// Search hits share a course name, so each row leads with the section code, then the
+// school in its own column and the enrolment at the right edge.
 function ClassList({ rows }: { rows: Row[] }) {
   return (
     <Card className="divide-y overflow-hidden">
@@ -132,18 +132,37 @@ function ClassList({ rows }: { rows: Row[] }) {
         <Link
           key={r.key}
           href={leaderboardHref("class", r.code, r.school)}
-          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset"
+          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_112px_16px]"
         >
           <CourseTile code={r.code} />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">
-              <span className="font-mono">{r.code}</span> ·{" "}
-              {schoolIdentifierToAcronym(r.school)}
+              <span className="font-mono">{r.code}</span>
+              <span className="md:hidden">
+                {" "}
+                · {schoolIdentifierToAcronym(r.school)}
+              </span>
             </p>
             <p className="text-muted-foreground truncate text-[13px]">
-              {r.name ?? r.code} · {plural(r.students, "student", "students")}
+              {r.name ?? r.code}
+              <span className="md:hidden">
+                {" "}
+                · {plural(r.students, "student", "students")}
+              </span>
             </p>
           </div>
+          <p className="hidden min-w-0 items-center gap-1.5 text-[13px] md:flex">
+            <School
+              aria-hidden
+              className="text-muted-foreground size-3.5 shrink-0"
+            />
+            <span className="truncate">
+              {schoolIdentifierToAcronym(r.school)}
+            </span>
+          </p>
+          <span className="text-muted-foreground tabular hidden text-right text-[13px] md:block">
+            {plural(r.students, "student", "students")}
+          </span>
           <ChevronRight aria-hidden className="text-muted-foreground size-4" />
         </Link>
       ))}
