@@ -414,7 +414,7 @@ function ThemeSwitch() {
             className={cn(
               "focus-visible:ring-ring flex size-6 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2",
               checked
-                ? "bg-card text-foreground ring-border-strong shadow-sm ring-1"
+                ? "bg-accent text-foreground ring-border-strong ring-1"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -468,7 +468,7 @@ function AccountMenu({
           <button
             type="button"
             aria-label="Account menu"
-            className="hover:bg-accent data-[state=open]:bg-accent focus-visible:ring-ring flex h-10 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left outline-none focus-visible:ring-2"
+            className="hover:bg-accent focus-visible:ring-ring flex h-10 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left outline-none focus-visible:ring-2"
           >
             <Avatar seed={studentNumber} className="size-6" />
             <span className="tabular min-w-0 flex-1 truncate text-[13px] font-medium">
@@ -481,7 +481,7 @@ function AccountMenu({
       <DropdownMenuContent
         align={variant === "icon" ? "end" : "start"}
         side={variant === "icon" ? "bottom" : "top"}
-        sideOffset={12}
+        sideOffset={variant === "icon" ? 8 : 16}
         className={
           variant === "icon"
             ? "w-64"

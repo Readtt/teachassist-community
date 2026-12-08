@@ -120,8 +120,8 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
   );
 }
 
-// Vercel's project list view: fixed column tracks, so the school chip and student count
-// start at the same x on every row.
+// Vercel's project list view: a fixed name column, the middle column takes the spare
+// width, and the school chip trails in a fixed column that starts at the same x on every row.
 function ClassList({ rows }: { rows: Row[] }) {
   return (
     <Card className="divide-y overflow-hidden">
@@ -129,7 +129,7 @@ function ClassList({ rows }: { rows: Row[] }) {
         <Link
           key={r.key}
           href={leaderboardHref("class", r.code, r.school)}
-          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,1fr)_200px_96px_16px]"
+          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,240px)_minmax(0,1fr)_200px_16px]"
         >
           <CourseTile code={r.code} />
           <div className="min-w-0">
@@ -143,6 +143,9 @@ function ClassList({ rows }: { rows: Row[] }) {
               </span>
             </p>
           </div>
+          <span className="text-muted-foreground tabular hidden text-[13px] md:block">
+            {plural(r.students, "student", "students")}
+          </span>
           <Badge
             variant="chip"
             className="hidden max-w-full justify-self-start md:inline-flex"
@@ -152,9 +155,6 @@ function ClassList({ rows }: { rows: Row[] }) {
               {schoolIdentifierToAcronym(r.school)}
             </span>
           </Badge>
-          <span className="text-muted-foreground tabular hidden text-right text-[13px] md:block">
-            {plural(r.students, "student", "students")}
-          </span>
           <ChevronRight aria-hidden className="text-muted-foreground size-4" />
         </Link>
       ))}

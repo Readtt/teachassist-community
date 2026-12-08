@@ -269,11 +269,7 @@ function Summary({
           Summary
         </h2>
         <Card>
-          <EmptyState
-            icon={Percent}
-            title="No average yet"
-            className="lg:min-h-72"
-          >
+          <EmptyState icon={Percent} title="No average yet">
             Your term average appears here once a teacher posts a mark and you
             sync.
           </EmptyState>
@@ -382,7 +378,6 @@ function NoClasses() {
       <EmptyState
         icon={BookOpen}
         title="No classes yet"
-        className="lg:min-h-72"
         action={<SyncButton full />}
       >
         Teachassist hasn&apos;t posted any classes for you this semester. Once
