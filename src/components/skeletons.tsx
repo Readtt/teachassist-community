@@ -18,6 +18,25 @@ export function Bone({
   );
 }
 
+// A bone inside one line box of row text: 20px for 14px text, 18.5px for the 13px meta lines.
+function Line({
+  className,
+  box,
+  small = false,
+}: {
+  className?: string;
+  box?: string;
+  small?: boolean;
+}) {
+  return (
+    <span
+      className={cn("flex items-center", small ? "h-[18.5px]" : "h-5", box)}
+    >
+      <Bone className={className} />
+    </span>
+  );
+}
+
 export function OverviewSkeleton() {
   return (
     <div
@@ -90,25 +109,25 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,240px)_160px_minmax(0,1fr)_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
           <Bone className="size-8 rounded-full" />
           <div>
-            <Bone className="w-40 max-w-full" />
-            <Bone className="mt-2 w-20" />
+            <Line className="w-40 max-w-full" />
+            <Line small className="w-20" />
             {/* Phone rows carry the mark and rank as a third line. */}
-            {columns && <Bone className="mt-2 w-24 sm:hidden" />}
+            {columns && <Line small className="w-24" box="mt-0.5 sm:hidden" />}
           </div>
           {columns && (
             <div className="hidden sm:block">
-              <Bone className="w-14" />
-              <Bone className="mt-2 w-32" />
+              <Line className="w-14" />
+              <Line small className="w-32" box="mt-0.5" />
             </div>
           )}
           {columns && (
-            <Bone className="hidden h-6 w-36 justify-self-end rounded-full md:block" />
+            <Bone className="hidden h-6 w-36 justify-self-start rounded-full md:block" />
           )}
           {columns ? (
             <Bone className="size-5 justify-self-center rounded-full" />

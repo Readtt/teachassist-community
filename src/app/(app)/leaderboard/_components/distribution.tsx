@@ -134,7 +134,7 @@ export default function Distribution({
                 ))}
               </ol>
             </div>
-            {/* Ticks sit on bucket edges (0, 50, 55 … 100), the same scale the average line uses. */}
+            {/* Ticks sit on bucket edges (50, 55 … 100), the same scale the average line uses. */}
             <div
               aria-hidden
               className="text-muted-foreground tabular relative mt-2 h-4 text-[11px]"
@@ -145,13 +145,15 @@ export default function Distribution({
                     key={edge}
                     className={cn(
                       "absolute top-0 -translate-x-1/2",
-                      // Phones label every 10 points.
-                      i > 0 && i % 2 === 0 && "max-sm:invisible",
-                      i === mine && "text-foreground font-medium",
+                      // Phones label every 10 points; 50 would collide with "<50".
+                      (i === 1 || (i > 0 && i % 2 === 0)) && "max-sm:invisible",
                     )}
-                    style={{ left: `${(i / buckets.length) * 100}%` }}
+                    // The first bucket spans 0–50, so it gets a "<50" label under its middle instead of a 0 tick.
+                    style={{
+                      left: `${((i === 0 ? 0.5 : i) / buckets.length) * 100}%`,
+                    }}
                   >
-                    {edge}
+                    {i === 0 ? "<50" : edge}
                   </span>
                 ),
               )}

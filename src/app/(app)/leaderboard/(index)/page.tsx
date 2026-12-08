@@ -129,7 +129,7 @@ function ClassList({ rows }: { rows: Row[] }) {
         <Link
           key={r.key}
           href={leaderboardHref("class", r.code, r.school)}
-          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,280px)_minmax(0,1fr)_112px_16px]"
+          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,1.5fr)_minmax(0,1fr)_112px_16px]"
         >
           <CourseTile code={r.code} />
           <div className="min-w-0">
@@ -145,7 +145,7 @@ function ClassList({ rows }: { rows: Row[] }) {
           </div>
           <Badge
             variant="chip"
-            className="hidden max-w-full justify-self-end md:inline-flex"
+            className="hidden max-w-full justify-self-start md:inline-flex"
           >
             <School aria-hidden />
             <span className="truncate">
