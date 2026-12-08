@@ -1,3 +1,4 @@
+import { BookOpen, Globe, School } from "lucide-react";
 import { Card } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
 
@@ -109,7 +110,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,240px)_minmax(0,1fr)_200px_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -143,16 +144,32 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_minmax(0,1fr)_96px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_200px_minmax(0,1fr)_96px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_96px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_96px]",
 };
 
+const SCOPES = [
+  ["class", "Class", BookOpen],
+  ["school", "School", School],
+  ["global", "District", Globe],
+] as const;
+
+// Static UI (scope switch, toggle frame, labels, headings) renders for real; only
+// the data is grey, so nothing swaps from a block to a control when it loads.
 export function RankingsSkeleton({
-  mode = "wide",
+  scope,
 }: {
-  mode?: keyof typeof TABLE;
+  scope: (typeof SCOPES)[number][0];
 }) {
+  const mode: keyof typeof TABLE = scope === "class" ? "class" : "wide";
   const tracks = TABLE[mode];
+  const name = SCOPES.find(([value]) => value === scope)![1];
+  const labels = [
+    `Your ${name.toLowerCase()} rank`,
+    "Your mark",
+    `${name} average`,
+    "Students",
+  ];
   return (
     <div
       role="status"
@@ -167,16 +184,33 @@ export function RankingsSkeleton({
             <Line small className="w-56" />
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Bone className="h-10 w-full rounded-lg sm:w-64" />
-          <Bone className="h-10 w-full rounded-md sm:w-32" />
+        <div aria-hidden className="flex flex-wrap items-center gap-2">
+          <div className="bg-secondary inline-flex h-10 items-center gap-0.5 rounded-lg p-1 max-sm:w-full">
+            {SCOPES.map(([value, label, Icon]) => (
+              <span
+                key={value}
+                className={cn(
+                  "inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-medium whitespace-nowrap [&_svg]:size-3.5",
+                  value === scope
+                    ? "bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.04)] dark:bg-[#2e2e2e] dark:shadow-none"
+                    : "text-muted-foreground",
+                )}
+              >
+                <Icon /> {label}
+              </span>
+            ))}
+          </div>
+          <span className="bg-card flex h-10 items-center justify-between gap-2.5 rounded-md border px-3 text-[13px] font-medium max-sm:w-full">
+            Anonymous
+            <Bone className="h-5 w-8 rounded-full" />
+          </span>
         </div>
       </div>
       <Card className="mt-5 overflow-hidden">
         <div className="grid grid-cols-2 border-b md:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
+          {labels.map((label, i) => (
             <div
-              key={i}
+              key={label}
               className={cn(
                 "px-4 py-4",
                 i % 2 === 1 && "border-l",
@@ -184,16 +218,18 @@ export function RankingsSkeleton({
                 i >= 1 && "md:border-l",
               )}
             >
-              <Bone className="w-24" />
-              <Bone className="mt-3 h-7 w-16" />
-              <Bone className="mt-2 w-20" />
+              <p className="text-muted-foreground truncate text-[13px] font-medium">
+                {label}
+              </p>
+              <Line box="mt-1 h-8" className="h-6 w-16" />
+              <Line box="mt-0.5 h-4" className="h-2.5 w-20" />
             </div>
           ))}
         </div>
         {/* Matches the distribution chart: caption, plot height, axis gutter, flush bars. */}
         <div className="px-4 pt-4 pb-3">
-          <div className="mb-3 flex h-4 items-center justify-between">
-            <Bone className="w-28" />
+          <div className="text-muted-foreground mb-3 flex h-4 items-center justify-between text-xs">
+            <span>Mark distribution</span>
             <Bone className="w-40" />
           </div>
           <div className="mt-6 grid grid-cols-[28px_1fr] gap-2">
@@ -217,17 +253,21 @@ export function RankingsSkeleton({
         </div>
       </Card>
       <div className="mt-8 mb-3 flex h-5 items-center justify-between">
-        <Bone className="h-3.5 w-28" />
+        <h2 className="text-sm font-semibold">{name} rankings</h2>
         <Bone className="hidden w-56 sm:block" />
       </div>
       <Card className="overflow-hidden">
-        <div className={cn("hidden gap-4 border-b px-4 py-2 md:grid", tracks)}>
-          {(mode === "class" ? [10, 10, 16] : [10, 10, 16, 12]).map((w, i) => (
-            <span key={i} className="flex h-4 items-center">
-              <Bone className="h-2.5" style={{ width: `${w * 4}px` }} />
-            </span>
-          ))}
-          <Line box="h-4 justify-end" className="h-2.5 w-12" />
+        <div
+          className={cn(
+            "text-muted-foreground bg-background/60 hidden gap-4 border-b px-4 py-2 text-xs font-medium md:grid",
+            tracks,
+          )}
+        >
+          <span>Rank</span>
+          <span>Mark</span>
+          <span>Student</span>
+          {mode !== "class" && <span>Class</span>}
+          <span className="text-right">Synced</span>
         </div>
         <div className="divide-y">
           {Array.from({ length: 8 }, (_, i) => (

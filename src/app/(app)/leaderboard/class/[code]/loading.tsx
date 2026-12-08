@@ -1,5 +1,5 @@
 import { RankingsSkeleton } from "~/components/skeletons";
 
 export default function Loading() {
-  return <RankingsSkeleton mode="class" />;
+  return <RankingsSkeleton scope="class" />;
 }
