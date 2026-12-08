@@ -112,7 +112,7 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,1fr)_180px_200px_32px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">

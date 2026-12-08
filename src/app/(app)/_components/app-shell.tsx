@@ -267,7 +267,7 @@ function SidebarContents({
         <SyncCard showAction={pathname !== "/"} />
       </div>
 
-      <div className="shrink-0 border-t p-2">
+      <div className="shrink-0 border-t px-3 py-2">
         <AccountMenu studentNumber={studentNumber} variant="row" />
       </div>
     </>
@@ -481,11 +481,11 @@ function AccountMenu({
       <DropdownMenuContent
         align={variant === "icon" ? "end" : "start"}
         side={variant === "icon" ? "bottom" : "top"}
-        sideOffset={8}
+        sideOffset={12}
         className={
           variant === "icon"
             ? "w-64"
-            : "w-(--radix-dropdown-menu-trigger-width) min-w-60"
+            : "w-(--radix-dropdown-menu-trigger-width)"
         }
       >
         <div className="px-2 pt-1.5 pb-2">
@@ -493,16 +493,16 @@ function AccountMenu({
           <p className="text-muted-foreground text-[13px]">YRDSB student</p>
         </div>
         <DropdownMenuSeparator />
-        <div className="flex h-10 items-center justify-between px-2 text-sm">
+        {/* One action group under the identity header, with no dividers inside it. */}
+        <div className="flex h-9 items-center justify-between px-2 text-sm">
           <span>Theme</span>
           <ThemeSwitch />
         </div>
         {/* The sidebar already lists these; only the top-bar menu (no sidebar) needs them. */}
         {variant === "icon" && (
           <>
-            <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link href="/updates" className="justify-between">
+              <Link href="/updates" className="h-9 justify-between">
                 What&apos;s new <Sparkles aria-hidden />
               </Link>
             </DropdownMenuItem>
@@ -511,7 +511,7 @@ function AccountMenu({
                 href={REPORT_ISSUE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="justify-between"
+                className="h-9 justify-between"
               >
                 Report an issue <MessageSquareWarning aria-hidden />
               </a>
@@ -521,16 +521,15 @@ function AccountMenu({
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="justify-between"
+                className="h-9 justify-between"
               >
                 GitHub <GithubIcon aria-hidden />
               </a>
             </DropdownMenuItem>
           </>
         )}
-        <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="justify-between"
+          className="h-9 justify-between"
           disabled={loggingOut}
           onSelect={(e) => {
             e.preventDefault();

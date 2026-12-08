@@ -109,7 +109,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,1fr)_180px_200px_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -163,8 +163,8 @@ export function RankingsSkeleton({
         <div className="flex items-center gap-3">
           <Bone className="size-9 rounded-full" />
           <div>
-            <Bone className="h-4 w-44" />
-            <Bone className="mt-2 w-56" />
+            <Line box="h-6" className="h-4 w-44" />
+            <Line small className="w-56" />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -192,7 +192,10 @@ export function RankingsSkeleton({
         </div>
         {/* Matches the distribution chart: caption, plot height, axis gutter, flush bars. */}
         <div className="px-4 pt-4 pb-3">
-          <Bone className="w-28" />
+          <div className="mb-3 flex h-4 items-center justify-between">
+            <Bone className="w-28" />
+            <Bone className="w-40" />
+          </div>
           <div className="mt-6 grid grid-cols-[28px_1fr] gap-2">
             <span />
             <div>
@@ -208,39 +211,50 @@ export function RankingsSkeleton({
                   />
                 ))}
               </div>
-              <Bone className="mt-2.5 h-2.5 w-full" />
+              <Line box="mt-2 h-4" className="h-2.5 w-full" />
             </div>
           </div>
         </div>
       </Card>
-      <Bone className="mt-8 mb-3 h-3.5 w-28" />
+      <div className="mt-8 mb-3 flex h-5 items-center justify-between">
+        <Bone className="h-3.5 w-28" />
+        <Bone className="hidden w-56 sm:block" />
+      </div>
       <Card className="overflow-hidden">
-        <div
-          className={cn("hidden gap-4 border-b px-4 py-2.5 md:grid", tracks)}
-        >
+        <div className={cn("hidden gap-4 border-b px-4 py-2 md:grid", tracks)}>
           {(mode === "class" ? [10, 10, 16] : [10, 10, 16, 12]).map((w, i) => (
-            <Bone key={i} className="h-2.5" style={{ width: `${w * 4}px` }} />
+            <span key={i} className="flex h-4 items-center">
+              <Bone className="h-2.5" style={{ width: `${w * 4}px` }} />
+            </span>
           ))}
-          <Bone className="ml-auto h-2.5 w-12" />
+          <Line box="h-4 justify-end" className="h-2.5 w-12" />
         </div>
         <div className="divide-y">
           {Array.from({ length: 8 }, (_, i) => (
             <div
               key={i}
               className={cn(
-                "grid items-center gap-x-3 gap-y-2 px-4 py-3 md:h-[45px] md:gap-x-4 md:py-0",
+                "grid items-center gap-x-3 gap-y-0.5 px-4 py-2.5 md:h-[45px] md:gap-x-4 md:py-0",
                 tracks,
               )}
             >
-              <Bone className="w-7" />
-              <Bone className="w-14" />
-              <Bone className="col-span-2 col-start-2 row-start-2 w-32 md:col-span-1 md:col-start-auto md:row-start-auto" />
+              <Line className="w-7" />
+              <Line className="w-14" />
+              <Line
+                small
+                box="col-span-2 col-start-2 row-start-2 md:col-span-1 md:col-start-auto md:row-start-auto"
+                className="w-32"
+              />
               {mode !== "class" && (
                 <div className="hidden md:block">
                   <Bone className="w-24" />
                 </div>
               )}
-              <Bone className="col-start-3 row-start-1 ml-auto w-12 md:col-start-auto md:row-start-auto" />
+              <Line
+                small
+                box="col-start-3 row-start-1 justify-end md:col-start-auto md:row-start-auto"
+                className="w-12"
+              />
             </div>
           ))}
         </div>

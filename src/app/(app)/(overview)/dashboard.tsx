@@ -71,77 +71,80 @@ export default function Dashboard({
     <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
       {isNewAccount && <WelcomeCard />}
 
-      <div className="flex items-center gap-2">
-        <div className="relative min-w-0 flex-1">
-          <Search
-            aria-hidden
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          />
-          <input
-            ref={searchRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setQuery("");
-            }}
-            aria-label="Search your classes"
-            placeholder="Search classes…"
-            className="bg-card border-input placeholder:text-subtle focus-visible:ring-ring/25 focus-visible:border-foreground/40 h-10 w-full rounded-md border pr-12 pl-9 text-sm outline-none hover:border-[#c9c9c9] focus-visible:ring-[3px] dark:hover:border-[#454545] [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                searchRef.current?.focus();
+      {/* With no classes there is nothing to search or lay out; the empty card holds the one action. */}
+      {classes.length > 0 && (
+        <div className="mb-6 flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              aria-hidden
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            />
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setQuery("");
               }}
-              aria-label="Clear search"
-              className="text-muted-foreground sm:bg-secondary hover:text-foreground absolute top-1/2 right-2 flex h-6 min-w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[11px] sm:border sm:px-1.5"
-            >
-              {/* A keycap only means something with a keyboard. */}
-              <X aria-hidden className="size-4 sm:hidden" />
-              <span className="hidden sm:inline">Esc</span>
-            </button>
-          )}
+              aria-label="Search your classes"
+              placeholder="Search classes…"
+              className="bg-card border-input placeholder:text-subtle focus-visible:ring-ring/25 focus-visible:border-foreground/40 h-10 w-full rounded-md border pr-12 pl-9 text-sm outline-none hover:border-[#c9c9c9] focus-visible:ring-[3px] dark:hover:border-[#454545] [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  searchRef.current?.focus();
+                }}
+                aria-label="Clear search"
+                className="text-muted-foreground sm:bg-secondary hover:text-foreground absolute top-1/2 right-2 flex h-6 min-w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[11px] sm:border sm:px-1.5"
+              >
+                {/* A keycap only means something with a keyboard. */}
+                <X aria-hidden className="size-4 sm:hidden" />
+                <span className="hidden sm:inline">Esc</span>
+              </button>
+            )}
+          </div>
+          {/* With no classes there is nothing to lay out; the empty card holds the one action. */}
+          <div
+            role="radiogroup"
+            aria-label="Layout"
+            className={cn(
+              "bg-card hidden h-10 items-center gap-0.5 rounded-md border p-1",
+              classes.length > 0 && "sm:flex",
+            )}
+          >
+            {(
+              [
+                ["grid", LayoutGrid, "Grid view"],
+                ["list", List, "List view"],
+              ] as const
+            ).map(([value, Icon, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={view === value}
+                aria-label={label}
+                onClick={() => changeView(value)}
+                className={cn(
+                  "focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded outline-none focus-visible:ring-2",
+                  view === value
+                    ? "bg-accent text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon aria-hidden className="size-4" />
+              </button>
+            ))}
+          </div>
+          <SyncButton />
         </div>
-        {/* With no classes there is nothing to lay out; the empty card holds the one action. */}
-        <div
-          role="radiogroup"
-          aria-label="Layout"
-          className={cn(
-            "bg-card hidden h-10 items-center gap-0.5 rounded-md border p-1",
-            classes.length > 0 && "sm:flex",
-          )}
-        >
-          {(
-            [
-              ["grid", LayoutGrid, "Grid view"],
-              ["list", List, "List view"],
-            ] as const
-          ).map(([value, Icon, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={view === value}
-              aria-label={label}
-              onClick={() => changeView(value)}
-              className={cn(
-                "focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded outline-none focus-visible:ring-2",
-                view === value
-                  ? "bg-accent text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Icon aria-hidden className="size-4" />
-            </button>
-          ))}
-        </div>
-        {classes.length > 0 && <SyncButton />}
-      </div>
+      )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
         <div className="order-2 flex flex-col gap-6 lg:order-1">
           <Summary classes={classes} standings={standings} />
           <Privacy classes={classes} />
@@ -269,7 +272,7 @@ function Summary({
           <EmptyState
             icon={Percent}
             title="No average yet"
-            className="justify-center lg:min-h-72"
+            className="lg:min-h-72"
           >
             Your term average appears here once a teacher posts a mark and you
             sync.
@@ -379,7 +382,7 @@ function NoClasses() {
       <EmptyState
         icon={BookOpen}
         title="No classes yet"
-        className="justify-center lg:min-h-72"
+        className="lg:min-h-72"
         action={<SyncButton full />}
       >
         Teachassist hasn&apos;t posted any classes for you this semester. Once

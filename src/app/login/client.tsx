@@ -127,7 +127,7 @@ export default function Login({
                 control={form.control}
                 name="studentId"
                 render={({ field, fieldState }) => (
-                  <FormItem className="gap-1.5">
+                  <FormItem className="gap-1">
                     <FormLabel className="sr-only">Student number</FormLabel>
                     <FormControl>
                       <Input
@@ -141,7 +141,7 @@ export default function Login({
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage className="text-[13px]" />
+                    <FormMessage className="mb-0.5 flex items-start gap-1.5 text-[13px]" />
                   </FormItem>
                 )}
               />
@@ -149,7 +149,7 @@ export default function Login({
                 control={form.control}
                 name="password"
                 render={({ field, fieldState }) => (
-                  <FormItem className="gap-1.5">
+                  <FormItem className="gap-1">
                     <FormLabel className="sr-only">
                       Teachassist password
                     </FormLabel>
@@ -163,7 +163,7 @@ export default function Login({
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage className="text-[13px]" />
+                    <FormMessage className="mb-0.5 flex items-start gap-1.5 text-[13px]" />
                   </FormItem>
                 )}
               />

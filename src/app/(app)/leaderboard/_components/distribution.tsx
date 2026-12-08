@@ -34,7 +34,7 @@ export default function Distribution({
       <figcaption className="text-muted-foreground mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span>Mark distribution</span>
         {total > 0 && (
-          <span className="flex items-center gap-3">
+          <span className="flex items-center gap-4">
             {mine >= 0 && (
               <span className="flex items-center gap-1.5">
                 <span aria-hidden className="bg-brand size-2 rounded-sm" /> Your
@@ -45,7 +45,7 @@ export default function Distribution({
               <span className="tabular flex items-center gap-1.5">
                 <span
                   aria-hidden
-                  className="border-foreground/70 h-2.5 border-l-2 border-dashed"
+                  className="text-foreground/70 h-3 w-0.5 bg-[repeating-linear-gradient(to_bottom,currentColor_0_3px,transparent_3px_5px)]"
                 />
                 Average {average.toFixed(1)}%
               </span>
