@@ -127,7 +127,7 @@ export function ListSkeleton({
             </div>
           )}
           {columns && (
-            <Bone className="hidden h-6 w-36 justify-self-end rounded-full @2xl:block" />
+            <Bone className="hidden h-6 w-36 justify-self-start rounded-full @2xl:block" />
           )}
           {columns ? (
             <Bone className="size-5 justify-self-center rounded-full" />

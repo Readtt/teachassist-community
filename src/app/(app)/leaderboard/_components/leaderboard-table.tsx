@@ -126,12 +126,17 @@ export default function LeaderboardTable({
                           />
                         </>
                       )}
+                      {isMe && (
+                        <Badge variant="solid" className="md:hidden">
+                          You
+                        </Badge>
+                      )}
                     </p>
                   </div>
 
                   <div
                     className={cn(
-                      "col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-2.5 md:col-span-1 md:col-start-auto md:row-start-auto md:pl-0",
+                      "col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 md:col-span-1 md:col-start-auto md:row-start-auto md:gap-2.5 md:pl-0",
                     )}
                   >
                     {r.studentId ? (
@@ -143,16 +148,29 @@ export default function LeaderboardTable({
                         aria-label="Anonymous student"
                         className="text-muted-foreground font-mono text-[13px] tracking-wider select-none"
                       >
-                        <span className="md:hidden">•••••</span>
-                        <span className="hidden md:inline">•••••••••</span>
+                        •••••••••
                       </span>
                     )}
-                    {isMe && <Badge variant="solid">You</Badge>}
+                    {isMe && (
+                      <Badge variant="solid" className="hidden md:inline-flex">
+                        You
+                      </Badge>
+                    )}
+                    {/* Phones lead the second line with the class, so it starts
+                        at the same spot in every row; the student follows. */}
                     {mode !== "class" && (
-                      <span className="text-muted-foreground min-w-0 truncate text-xs md:hidden">
-                        <span className="font-mono">{r.code}</span>
-                        {mode === "global" && <> · {school}</>}
-                      </span>
+                      <>
+                        <span className="text-muted-foreground order-first min-w-0 truncate text-xs md:hidden">
+                          <span className="font-mono">{r.code}</span>
+                          {mode === "global" && <> · {school}</>}
+                        </span>
+                        <span
+                          aria-hidden
+                          className="text-subtle order-first text-xs md:hidden"
+                        >
+                          ·
+                        </span>
+                      </>
                     )}
                   </div>
 

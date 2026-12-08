@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowUpRight, CircleAlert, GithubIcon, Lock } from "lucide-react";
+import { ArrowUpRight, CircleAlert, GithubIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -202,7 +202,6 @@ export default function Login({
 
           {/* Two short helper lines under the buttons, like the reference. */}
           <p className="text-muted-foreground mt-6 text-center text-[13px] leading-5">
-            <Lock aria-hidden className="-mt-0.5 mr-1 inline size-3.5" />
             New here? Signing in creates your account.
             <br />
             Your password is only used to sync your marks.

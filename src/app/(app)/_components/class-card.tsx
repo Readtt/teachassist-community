@@ -149,7 +149,7 @@ export function ClassRow({
       </div>
       <Badge
         variant="chip"
-        className="hidden max-w-full justify-self-end @2xl:inline-flex"
+        className="hidden max-w-full justify-self-start @2xl:inline-flex"
       >
         <School aria-hidden />
         <span className="truncate">
