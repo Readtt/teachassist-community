@@ -45,7 +45,7 @@ export default function Distribution({
               <span className="tabular flex items-center gap-1.5">
                 <span
                   aria-hidden
-                  className="border-foreground/50 h-2.5 border-l border-dashed"
+                  className="border-foreground/70 h-2.5 border-l-2 border-dashed"
                 />
                 Average {average.toFixed(1)}%
               </span>
@@ -90,7 +90,7 @@ export default function Distribution({
               {average != null && (
                 <span
                   aria-hidden
-                  className="border-foreground/45 pointer-events-none absolute inset-y-0 z-10 border-l border-dashed"
+                  className="border-foreground/70 pointer-events-none absolute inset-y-0 z-10 -ml-px border-l-2 border-dashed"
                   style={{ left: `${averageX(average, buckets.length)}%` }}
                 />
               )}
@@ -134,26 +134,27 @@ export default function Distribution({
                 ))}
               </ol>
             </div>
+            {/* Ticks sit on bucket edges (0, 50, 55 … 100), the same scale the average line uses. */}
             <div
               aria-hidden
-              className="text-muted-foreground tabular mt-2 grid gap-1 text-[11px] sm:gap-1.5"
-              style={{
-                gridTemplateColumns: `repeat(${buckets.length}, minmax(0, 1fr))`,
-              }}
+              className="text-muted-foreground tabular relative mt-2 h-4 text-[11px]"
             >
-              {buckets.map((b, i) => (
-                <span
-                  key={b.from}
-                  className={cn(
-                    "text-center",
-                    // Phones label every other bucket at an even step; the "You" pill marks your bucket.
-                    i % 2 === 1 && "max-sm:invisible",
-                    i === mine && "text-foreground font-medium",
-                  )}
-                >
-                  {b.from === 0 ? "<50" : b.from}
-                </span>
-              ))}
+              {[...buckets.map((b) => b.from), buckets.at(-1)!.to].map(
+                (edge, i) => (
+                  <span
+                    key={edge}
+                    className={cn(
+                      "absolute top-0 -translate-x-1/2",
+                      // Phones label every 10 points.
+                      i > 0 && i % 2 === 0 && "max-sm:invisible",
+                      i === mine && "text-foreground font-medium",
+                    )}
+                    style={{ left: `${(i / buckets.length) * 100}%` }}
+                  >
+                    {edge}
+                  </span>
+                ),
+              )}
             </div>
           </div>
         </div>

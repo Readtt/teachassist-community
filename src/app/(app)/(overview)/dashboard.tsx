@@ -187,7 +187,7 @@ export default function Dashboard({
   );
 }
 
-function SyncButton() {
+function SyncButton({ full = false }: { full?: boolean }) {
   const { isSyncing, cooldown, sync } = useSync();
   // During the 12-hour cooldown there is nothing to press, so show the wait as plain status text.
   if (cooldown && !isSyncing)
@@ -208,10 +208,12 @@ function SyncButton() {
   return (
     <Button onClick={sync} isLoading={isSyncing} className="shrink-0">
       {!isSyncing && <RefreshCw aria-hidden />}
-      <span className="hidden sm:inline">
+      <span className={full ? undefined : "hidden sm:inline"}>
         {isSyncing ? "Syncing…" : "Sync grades"}
       </span>
-      <span className="sm:hidden">{isSyncing ? "Syncing" : "Sync"}</span>
+      {!full && (
+        <span className="sm:hidden">{isSyncing ? "Syncing" : "Sync"}</span>
+      )}
     </Button>
   );
 }
@@ -267,7 +269,7 @@ function Summary({
           <EmptyState
             icon={Percent}
             title="No average yet"
-            className="min-h-72 justify-center"
+            className="justify-center lg:min-h-72"
           >
             Your term average appears here once a teacher posts a mark and you
             sync.
@@ -377,8 +379,8 @@ function NoClasses() {
       <EmptyState
         icon={BookOpen}
         title="No classes yet"
-        className="min-h-72 justify-center"
-        action={<SyncButton />}
+        className="justify-center lg:min-h-72"
+        action={<SyncButton full />}
       >
         Teachassist hasn&apos;t posted any classes for you this semester. Once
         your teachers add them, sync and they&apos;ll show up here.

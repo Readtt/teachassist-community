@@ -145,7 +145,7 @@ function ClassList({ rows }: { rows: Row[] }) {
           </div>
           <Badge
             variant="chip"
-            className="hidden max-w-full justify-self-start md:inline-flex"
+            className="hidden max-w-full justify-self-end md:inline-flex"
           >
             <School aria-hidden />
             <span className="truncate">

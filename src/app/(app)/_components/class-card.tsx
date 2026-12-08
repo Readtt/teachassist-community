@@ -112,7 +112,7 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,280px)_200px_minmax(0,1fr)_32px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,240px)_160px_minmax(0,1fr)_32px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
@@ -130,10 +130,9 @@ export function ClassRow({
                 {formatMark(c.overallMark)}
               </span>
               {c.isMidterm && !c.isFinal && (
-                <span className="text-[#a35200] dark:text-[#f5b74f]">
-                  {" "}
-                  · Midterm
-                </span>
+                <Badge variant="warning" className="ml-1.5 align-[1px]">
+                  Midterm
+                </Badge>
               )}
               {standing && (
                 <>
@@ -150,10 +149,12 @@ export function ClassRow({
       </div>
       <Badge
         variant="chip"
-        className="hidden justify-self-start md:inline-flex"
+        className="hidden max-w-full justify-self-end md:inline-flex"
       >
         <School aria-hidden />
-        {schoolIdentifierToAcronym(c.schoolIdentifier)} · Period {c.block}
+        <span className="truncate">
+          {schoolIdentifierToAcronym(c.schoolIdentifier)} · Period {c.block}
+        </span>
       </Badge>
       <GradeRing mark={c.overallMark} />
     </Link>
