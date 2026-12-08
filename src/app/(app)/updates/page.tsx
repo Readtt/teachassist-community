@@ -96,19 +96,19 @@ export default async function UpdatesPage() {
               {group.entries.map(({ icon: Icon, title, body, when }) => (
                 <li
                   key={title}
-                  className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5"
+                  className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-x-3 py-2.5"
                 >
-                  <span className="bg-secondary flex size-5 translate-y-[3px] items-center justify-center self-start rounded-full border">
+                  <span className="bg-secondary -my-0.5 flex size-6 items-center justify-center rounded-full border">
                     <Icon
                       aria-hidden
                       className="text-muted-foreground size-3"
                     />
                   </span>
-                  <p className="max-w-3xl text-[13px] text-pretty">
+                  <p className="text-[13px] leading-5 text-pretty">
                     <span className="text-foreground font-medium">{title}</span>
                     <span className="text-muted-foreground"> — {body}</span>
                   </p>
-                  <time className="text-muted-foreground tabular text-[13px] whitespace-nowrap">
+                  <time className="text-muted-foreground tabular pl-4 text-[13px] leading-5 whitespace-nowrap">
                     {when}
                   </time>
                 </li>

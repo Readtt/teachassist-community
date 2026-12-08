@@ -17,7 +17,9 @@ export default function Distribution({
 }) {
   const max = Math.max(1, ...buckets.map((b) => b.count));
   const ticks = niceTicks(max);
-  const top = ticks[ticks.length - 1]!;
+  const lastTick = ticks[ticks.length - 1]!;
+  // Headroom above the top gridline so the "You" pill clears it.
+  const top = lastTick * 1.15;
   const total = buckets.reduce((s, b) => s + b.count, 0);
   const mine =
     myMark == null
@@ -40,7 +42,13 @@ export default function Distribution({
               </span>
             )}
             {average != null && (
-              <span className="tabular">Average {average.toFixed(1)}%</span>
+              <span className="tabular flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="border-foreground/50 h-2.5 border-l border-dashed"
+                />
+                Average {average.toFixed(1)}%
+              </span>
             )}
           </span>
         )}
@@ -54,7 +62,7 @@ export default function Distribution({
           The distribution appears once students here have a mark.
         </EmptyState>
       ) : (
-        <div className="mt-11 grid grid-cols-[28px_1fr] gap-2">
+        <div className="mt-6 grid grid-cols-[28px_1fr] gap-2">
           <div className="text-muted-foreground tabular relative h-44 text-[11px] sm:h-52">
             {ticks.map((t) => (
               <span
@@ -79,6 +87,13 @@ export default function Distribution({
                   style={{ bottom: `${(t / top) * 100}%` }}
                 />
               ))}
+              {average != null && (
+                <span
+                  aria-hidden
+                  className="border-foreground/45 pointer-events-none absolute inset-y-0 z-10 border-l border-dashed"
+                  style={{ left: `${averageX(average, buckets.length)}%` }}
+                />
+              )}
               <ol
                 aria-label="Number of students in each mark range"
                 className="absolute inset-0 grid items-end gap-1 sm:gap-1.5"
@@ -131,9 +146,9 @@ export default function Distribution({
                   key={b.from}
                   className={cn(
                     "text-center",
-                    i === mine
-                      ? "text-foreground font-medium"
-                      : i % 2 === 1 && "max-sm:invisible",
+                    // Phones label every other bucket at an even step; the "You" pill marks your bucket.
+                    i % 2 === 1 && "max-sm:invisible",
+                    i === mine && "text-foreground font-medium",
                   )}
                 >
                   {b.from === 0 ? "<50" : b.from}
@@ -145,6 +160,12 @@ export default function Distribution({
       )}
     </figure>
   );
+}
+
+// x position (in % of the plot) of a mark: the first bucket spans 0–50, the rest 5 points each.
+function averageX(mark: number, count: number) {
+  const slot = mark < 50 ? mark / 50 : 1 + (Math.min(mark, 100) - 50) / 5;
+  return (slot / count) * 100;
 }
 
 function label(b: Bucket) {

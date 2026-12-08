@@ -174,7 +174,9 @@ export async function RankingsView({
                 i >= 1 && "md:border-l",
               )}
             >
-              <dt className="truncate text-[13px] font-medium">{t.label}</dt>
+              <dt className="text-muted-foreground truncate text-[13px] font-medium">
+                {t.label}
+              </dt>
               <dd
                 className={cn(
                   "tabular mt-1 text-2xl font-semibold tracking-tight",

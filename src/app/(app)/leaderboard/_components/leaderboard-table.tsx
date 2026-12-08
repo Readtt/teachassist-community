@@ -169,14 +169,11 @@ export default function LeaderboardTable({
                       mode !== "class" && "md:block",
                     )}
                   >
-                    <p className="text-muted-foreground truncate font-mono text-[13px]">
-                      {r.code}
+                    {/* One line in every scope, so rows keep one height. */}
+                    <p className="text-muted-foreground truncate text-[13px]">
+                      <span className="font-mono">{r.code}</span>
+                      {mode === "global" && <> · {school}</>}
                     </p>
-                    {mode === "global" && (
-                      <p className="text-muted-foreground truncate text-xs">
-                        {school}
-                      </p>
-                    )}
                   </div>
 
                   <span className="text-muted-foreground col-start-3 row-start-1 text-right text-[13px] md:col-start-auto md:row-start-auto">

@@ -86,7 +86,7 @@ export default function Dashboard({
               if (e.key === "Escape") setQuery("");
             }}
             aria-label="Search your classes"
-            placeholder="Search your classes…"
+            placeholder="Search classes…"
             className="bg-card border-input placeholder:text-subtle focus-visible:ring-ring/25 focus-visible:border-foreground/40 h-10 w-full rounded-md border pr-12 pl-9 text-sm outline-none hover:border-[#c9c9c9] focus-visible:ring-[3px] dark:hover:border-[#454545] [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
@@ -105,10 +105,14 @@ export default function Dashboard({
             </button>
           )}
         </div>
+        {/* With no classes there is nothing to lay out; the empty card holds the one action. */}
         <div
           role="radiogroup"
           aria-label="Layout"
-          className="bg-card hidden h-10 items-center gap-0.5 rounded-md border p-1 sm:flex"
+          className={cn(
+            "bg-card hidden h-10 items-center gap-0.5 rounded-md border p-1",
+            classes.length > 0 && "sm:flex",
+          )}
         >
           {(
             [
@@ -134,7 +138,7 @@ export default function Dashboard({
             </button>
           ))}
         </div>
-        <SyncButton />
+        {classes.length > 0 && <SyncButton />}
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
@@ -195,8 +199,8 @@ function SyncButton() {
       >
         <Clock aria-hidden className="size-4" />
         <span className="tabular">
-          {/* Phones keep the clock and time only, so the search field keeps its width. */}
-          <span className="sr-only sm:not-sr-only">Next sync in </span>
+          <span className="hidden sm:inline">Next sync in </span>
+          <span className="sm:hidden">Sync in </span>
           {cooldown}
         </span>
       </p>
@@ -237,7 +241,9 @@ function Summary({
       "Best mark",
       best ? (
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="text-muted-foreground truncate">{best.code}</span>
+          <span className="text-muted-foreground truncate font-mono">
+            {best.code}
+          </span>
           <span className="tabular font-medium">
             {formatMark(best.overallMark)}
           </span>
@@ -258,7 +264,11 @@ function Summary({
           Summary
         </h2>
         <Card>
-          <EmptyState icon={Percent} title="No average yet" className="py-7">
+          <EmptyState
+            icon={Percent}
+            title="No average yet"
+            className="min-h-72 justify-center"
+          >
             Your term average appears here once a teacher posts a mark and you
             sync.
           </EmptyState>
@@ -342,12 +352,14 @@ function Privacy({ classes }: { classes: UserClass[] }) {
                 : `Anonymous in ${anonymous} of ${classes.length} classes`
           }
           action={
-            <Link
-              href="/leaderboard"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Manage
-            </Link>
+            classes.length > 0 && (
+              <Link
+                href="/leaderboard"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                Manage
+              </Link>
+            )
           }
         >
           Leaderboards never show your student number to other students. You can
@@ -358,11 +370,16 @@ function Privacy({ classes }: { classes: UserClass[] }) {
   );
 }
 
-// The toolbar's Sync button is the one action here, so the empty card only explains.
+// The page's one action lives in the empty card, like Vercel's empty panels.
 function NoClasses() {
   return (
     <Card>
-      <EmptyState icon={BookOpen} title="No classes yet">
+      <EmptyState
+        icon={BookOpen}
+        title="No classes yet"
+        className="min-h-72 justify-center"
+        action={<SyncButton />}
+      >
         Teachassist hasn&apos;t posted any classes for you this semester. Once
         your teachers add them, sync and they&apos;ll show up here.
       </EmptyState>

@@ -90,7 +90,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,2fr)_minmax(0,2fr)_minmax(0,1.5fr)_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,280px)_200px_minmax(0,1fr)_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -174,7 +174,7 @@ export function RankingsSkeleton({
         {/* Matches the distribution chart: caption, plot height, axis gutter, flush bars. */}
         <div className="px-4 pt-4 pb-3">
           <Bone className="w-28" />
-          <div className="mt-11 grid grid-cols-[28px_1fr] gap-2">
+          <div className="mt-6 grid grid-cols-[28px_1fr] gap-2">
             <span />
             <div>
               <div

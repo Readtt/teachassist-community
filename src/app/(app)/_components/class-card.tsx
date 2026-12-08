@@ -83,7 +83,7 @@ export function ClassCard({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{c.name ?? c.code}</p>
           <p className="text-muted-foreground truncate text-[13px]">
-            {c.code} · {roomLabel(c.room)}
+            <span className="font-mono">{c.code}</span> · {roomLabel(c.room)}
           </p>
         </div>
         <GradeRing mark={c.overallMark} />
@@ -112,13 +112,13 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,2fr)_minmax(0,2fr)_minmax(0,1.5fr)_32px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] md:grid-cols-[32px_minmax(0,280px)_200px_minmax(0,1fr)_32px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{c.name ?? c.code}</p>
         <p className="text-muted-foreground truncate text-[13px]">
-          {c.code} · {roomLabel(c.room)}
+          <span className="font-mono">{c.code}</span> · {roomLabel(c.room)}
         </p>
         {/* Phones drop the middle column, so its mark and rank move under the name. */}
         <p className="text-muted-foreground mt-0.5 truncate text-[13px] sm:hidden">
@@ -129,6 +129,12 @@ export function ClassRow({
               <span className="text-foreground tabular font-medium">
                 {formatMark(c.overallMark)}
               </span>
+              {c.isMidterm && !c.isFinal && (
+                <span className="text-[#a35200] dark:text-[#f5b74f]">
+                  {" "}
+                  · Midterm
+                </span>
+              )}
               {standing && (
                 <>
                   {" "}

@@ -30,7 +30,7 @@ export function EmptyState({
       </span>
       <Title className="mt-4 text-sm font-semibold">{title}</Title>
       {children && (
-        <p className="text-muted-foreground mt-1 max-w-sm text-[13px] text-pretty">
+        <p className="text-muted-foreground mt-1 max-w-[38ch] text-[13px] text-balance">
           {children}
         </p>
       )}

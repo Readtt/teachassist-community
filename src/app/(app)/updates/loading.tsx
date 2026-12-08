@@ -12,9 +12,9 @@ export default function Loading() {
         {Array.from({ length: 4 }, (_, i) => (
           <div
             key={i}
-            className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5"
+            className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5"
           >
-            <Bone className="size-5 rounded-full" />
+            <Bone className="size-6 rounded-full" />
             <Bone className="w-2/3" />
             <Bone className="w-10" />
           </div>

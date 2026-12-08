@@ -113,8 +113,8 @@ export default function Login({
           <h1 className="text-center text-[28px] leading-tight font-semibold tracking-tight sm:-mx-12 sm:text-[32px] sm:whitespace-nowrap">
             Log in to TA Community
           </h1>
-          <p className="text-muted-foreground mt-2 text-center text-sm text-balance">
-            See your Teachassist marks and where you rank, anonymously.
+          <p className="text-muted-foreground mt-2 text-center text-sm">
+            Your Teachassist marks, ranked anonymously.
           </p>
 
           <Form {...form}>
@@ -135,6 +135,7 @@ export default function Login({
                         inputMode="numeric"
                         maxLength={9}
                         placeholder="Student number"
+                        className="h-12 text-base sm:text-[15px]"
                         // A rejected sign-in outlines both fields, like a validation error.
                         aria-invalid={!!fieldState.error || !!rootError}
                         {...field}
@@ -157,6 +158,7 @@ export default function Login({
                         type="password"
                         autoComplete="current-password"
                         placeholder="Teachassist password"
+                        className="h-12 text-base sm:text-[15px]"
                         aria-invalid={!!fieldState.error || !!rootError}
                         {...field}
                       />
@@ -174,7 +176,11 @@ export default function Login({
                   {form.formState.errors.root.message}
                 </p>
               )}
-              <Button type="submit" isLoading={submitting} className="w-full">
+              <Button
+                type="submit"
+                isLoading={submitting}
+                className="h-12 w-full text-[15px]"
+              >
                 {submitting ? PROGRESS[step] : "Continue"}
               </Button>
             </form>
@@ -186,42 +192,29 @@ export default function Login({
             href={TEACHASSIST_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(buttonVariants({ variant: "outline" }), "w-full")}
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "h-12 w-full text-[15px]",
+            )}
           >
             Open the official Teachassist <ArrowUpRight aria-hidden />
           </a>
 
-          <p className="text-muted-foreground mt-6 text-center text-[13px]">
-            New here? Signing in creates your account.
-          </p>
-          <p className="text-muted-foreground mt-3 text-center text-xs text-balance">
+          {/* One helper line under the buttons, like the reference. */}
+          <p className="text-muted-foreground mt-6 text-center text-[13px] text-balance">
             <Lock aria-hidden className="-mt-0.5 mr-1 inline size-3.5" />
-            An independent app. Your password is encrypted and only used to sync
-            your marks.
+            New here? Signing in creates your account. Your password is
+            encrypted and only used to sync your marks.
           </p>
         </div>
       </main>
 
-      <footer className="text-muted-foreground flex flex-col items-center gap-3 px-6 pb-8 text-xs">
+      <footer className="text-muted-foreground flex flex-col items-center gap-2 px-6 pb-8 text-xs">
         {TRUSTED_SCHOOLS.length > 0 && (
-          <div className="flex flex-col items-center gap-2">
-            <p>Used by students at {TRUSTED_SCHOOLS.length} schools</p>
-            <ul className="flex max-w-md flex-wrap justify-center gap-1.5">
-              {shownSchools.map((school) => (
-                <li
-                  key={school}
-                  className="bg-secondary text-foreground rounded-full px-2 py-0.5"
-                >
-                  {schoolIdentifierToAcronym(school)}
-                </li>
-              ))}
-              {remainingSchools > 0 && (
-                <li className="bg-secondary rounded-full px-2 py-0.5">
-                  +{remainingSchools} more
-                </li>
-              )}
-            </ul>
-          </div>
+          <p className="text-center text-balance">
+            Used at {shownSchools.map(schoolIdentifierToAcronym).join(", ")}
+            {remainingSchools > 0 && ` and ${remainingSchools} more`}
+          </p>
         )}
         <nav aria-label="Links" className="flex gap-3">
           <a
