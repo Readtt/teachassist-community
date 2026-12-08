@@ -73,9 +73,9 @@ export default function Navbar({ studentName }: { studentName: string }) {
                 className="mr-4 flex w-min cursor-pointer items-center gap-2 md:whitespace-nowrap"
               >
                 <Logo className="h-6 w-6" />
-                <h1 className="text-md font-semibold tracking-tight md:text-lg">
+                <span className="text-md font-semibold tracking-tight md:text-lg">
                   Teachassist Community
-                </h1>
+                </span>
               </div>
               <div className="hidden flex-1 gap-2 lg:flex">
                 {navigationLinks.map((link) => (

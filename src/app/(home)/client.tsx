@@ -1,6 +1,13 @@
 "use client";
 
-import { ChartLineIcon, FlagIcon, RefreshCcw, UserIcon } from "lucide-react";
+import {
+  ChartLineIcon,
+  ClockIcon,
+  FlagIcon,
+  PercentIcon,
+  RefreshCcw,
+  UserIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -23,13 +30,22 @@ import { syncTAFromClient } from "./actions";
 export default function Home({
   studentName,
   userClasses,
+  lastSynced,
 }: {
   studentName: string;
   userClasses: Awaited<ReturnType<typeof getUserClasses>>;
+  lastSynced: string;
 }) {
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+
+  const marks = userClasses
+    .map((c) => (c.overallMark == null ? NaN : Number(c.overallMark)))
+    .filter((m) => !Number.isNaN(m));
+  const average = marks.length
+    ? marks.reduce((sum, m) => sum + m, 0) / marks.length
+    : null;
 
   useEffect(() => {
     if (searchParams.get("created")) {
@@ -77,8 +93,7 @@ export default function Home({
       <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-2">
           <h1 className="text-4xl font-semibold tracking-tight">
-            Welcome back,{" "}
-            <span className="text-blue-500">{studentName}</span>
+            Welcome back, <span className="text-blue-500">{studentName}</span>
           </h1>
           <p className="text-muted-foreground">
             Here&apos;s what&apos;s happening with your account today.
@@ -127,7 +142,7 @@ export default function Home({
         </DialogContent>
       </Dialog>
 
-      <div className="mb-20 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
           title="Active Classes"
           description="Classes this semester"
@@ -135,11 +150,29 @@ export default function Home({
           icon={UserIcon}
           iconColor="stroke-blue-500"
         />
+        <StatCard
+          title="Average Grade"
+          description={
+            marks.length
+              ? `Across ${marks.length} class${marks.length === 1 ? "" : "es"} with a mark`
+              : "No marks posted yet"
+          }
+          value={average == null ? "N/A" : `${average.toFixed(1)}%`}
+          icon={PercentIcon}
+          iconColor="stroke-green-500"
+        />
+        <StatCard
+          title="Last Synced"
+          description="Sync again after you get a mark back"
+          value={lastSynced}
+          icon={ClockIcon}
+          iconColor="stroke-yellow-500"
+        />
       </div>
 
       <Tabs defaultValue="current">
         <div className="flex flex-col justify-between gap-2 lg:flex-row">
-          <h1 className="text-2xl font-semibold">Your Classes</h1>
+          <h2 className="text-2xl font-semibold">Your Classes</h2>
           <TabsList>
             <TabsTrigger value="current">Current</TabsTrigger>
           </TabsList>
