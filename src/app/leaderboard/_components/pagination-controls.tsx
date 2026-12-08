@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Pagination,
   PaginationContent,
@@ -22,7 +22,6 @@ export default function PaginationControls({
   maxPages,
   totalRecords,
 }: PaginationControlsProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const createPageHref = (newPage: number) => {
@@ -32,12 +31,12 @@ export default function PaginationControls({
   };
 
   return (
-    <Pagination className="justify-start">
+    <Pagination className="flex-wrap items-center justify-start gap-1">
       <PaginationContent>
         {/* Previous */}
         <PaginationItem>
           <PaginationPrevious
-            onClick={() => router.push(createPageHref(currentPage - 1))}
+            href={currentPage > 1 ? createPageHref(currentPage - 1) : undefined}
             aria-disabled={currentPage <= 1}
             className={
               currentPage <= 1 ? "pointer-events-none opacity-50" : undefined
@@ -48,7 +47,7 @@ export default function PaginationControls({
         {/* First Page */}
         <PaginationItem>
           <PaginationLink
-            onClick={() => router.push(createPageHref(1))}
+            href={createPageHref(1)}
             isActive={currentPage === 1}
           >
             1
@@ -56,7 +55,11 @@ export default function PaginationControls({
         </PaginationItem>
 
         {/* Left Ellipsis */}
-        {currentPage > 3 && <Separator orientation="vertical" />}
+        {currentPage > 3 && (
+          <PaginationItem aria-hidden="true">
+            <Separator orientation="vertical" />
+          </PaginationItem>
+        )}
 
         {/* Pages Around Current */}
         {[-1, 0, 1].map((offset) => {
@@ -65,7 +68,7 @@ export default function PaginationControls({
             return (
               <PaginationItem key={p}>
                 <PaginationLink
-                  onClick={() => router.push(createPageHref(p))}
+                  href={createPageHref(p)}
                   isActive={currentPage === p}
                 >
                   {p}
@@ -77,13 +80,17 @@ export default function PaginationControls({
         })}
 
         {/* Right Ellipsis */}
-        {currentPage <= maxPages - 3 && <Separator orientation="vertical" />}
+        {currentPage <= maxPages - 3 && (
+          <PaginationItem aria-hidden="true">
+            <Separator orientation="vertical" />
+          </PaginationItem>
+        )}
 
         {/* Last Page */}
         {maxPages > 1 && (
           <PaginationItem>
             <PaginationLink
-              onClick={() => router.push(createPageHref(maxPages))}
+              href={createPageHref(maxPages)}
               isActive={currentPage === maxPages}
             >
               {maxPages}
@@ -94,7 +101,7 @@ export default function PaginationControls({
         {/* Next */}
         <PaginationItem>
           <PaginationNext
-            onClick={() => router.push(createPageHref(currentPage + 1))}
+            href={currentPage < maxPages ? createPageHref(currentPage + 1) : undefined}
             aria-disabled={currentPage >= maxPages}
             className={
               currentPage >= maxPages
@@ -104,11 +111,9 @@ export default function PaginationControls({
           />
         </PaginationItem>
       </PaginationContent>
-      <PaginationContent>
-        <p className="text-muted-foreground text-xs ml-1">
-          {totalRecords.toLocaleString()} records
-        </p>
-      </PaginationContent>
+      <p className="text-muted-foreground ml-1 text-xs">
+        {totalRecords.toLocaleString()} records
+      </p>
     </Pagination>
   );
 }

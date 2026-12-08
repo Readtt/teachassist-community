@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card } from "~/components/ui/card";
+import { leaderboardHref, leaderboardPage } from "~/lib/leaderboard-navigation";
 import { auth } from "~/server/auth";
 import { getUserClasses, searchClasses } from "~/server/queries";
 import PaginationControls from "./_components/pagination-controls";
@@ -15,7 +16,7 @@ export default async function Page({
 }: {
   searchParams: Promise<{
     q: string | undefined;
-    page: string | undefined;
+    page: string | string[] | undefined;
   }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -28,7 +29,7 @@ export default async function Page({
     totalPages: 1,
     totalCount: 0,
   };
-  const page = parseInt(pageParam ?? "1");
+  const page = leaderboardPage(pageParam);
 
   if (qParam !== undefined) {
     searchResults = await searchClasses(qParam, page);
@@ -57,7 +58,7 @@ export default async function Page({
               userClasses.map((cls) => (
                 <Link
                   key={cls.id}
-                  href={`/leaderboard/class/${cls.code}?school=${cls.schoolIdentifier}`}
+                  href={leaderboardHref("class", cls.code, cls.schoolIdentifier)}
                 >
                   <Card className="flex w-full cursor-pointer flex-row items-center justify-between px-4 py-2">
                     <div className="flex flex-col justify-center">
@@ -90,7 +91,7 @@ export default async function Page({
               searchResults.results.map((cls) => (
                 <Link
                   key={cls.code + cls.schoolIdentifier + cls.name}
-                  href={`/leaderboard/class/${cls.code}?school=${cls.schoolIdentifier}`}
+                  href={leaderboardHref("class", cls.code, cls.schoolIdentifier)}
                 >
                   <Card className="flex w-full cursor-pointer flex-row items-center justify-between px-4 py-2">
                     <div className="flex flex-col justify-center">

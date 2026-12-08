@@ -28,5 +28,10 @@ export default async function Page() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (session) redirect("/");
 
-  return <Login TRUSTED_SCHOOLS={await getTrustedSchools()} />;
+  // A cache miss for this optional list should never prevent the form from rendering.
+  const schools = await getTrustedSchools().catch(() => {
+    console.warn("Could not load the school list for the sign-in page.");
+    return [];
+  });
+  return <Login TRUSTED_SCHOOLS={schools} />;
 }

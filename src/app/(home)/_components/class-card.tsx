@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
+import { leaderboardHref } from "~/lib/leaderboard-navigation";
 import { cn } from "~/lib/utils";
 import type { getUserClasses } from "~/server/queries";
 
@@ -20,7 +21,7 @@ export default function ClassCard({
 }: ClassCardProps) {
   return (
     <Link
-      href={`/leaderboard/class/${encodeURIComponent(code)}?school=${encodeURIComponent(schoolIdentifier)}`}
+      href={leaderboardHref("class", code, schoolIdentifier)}
       className="group focus-visible:ring-ring rounded-xl focus-visible:ring-2 focus-visible:outline-none"
     >
       <Card className="group-hover:border-foreground/20 flex h-full cursor-pointer flex-col gap-4 py-4 pb-6 transition-colors">

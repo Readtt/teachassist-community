@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { z } from "zod";
 import type { leaderboardModes } from "~/common/types/leaderboard-modes";
+import { leaderboardHref } from "~/lib/leaderboard-navigation";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 
 export default function ModeSwitch({
@@ -20,22 +21,9 @@ export default function ModeSwitch({
   const router = useRouter();
   const [isLoading, setIsLoading] = useState<string | undefined>();
 
-  const navigate = (mode: z.infer<typeof leaderboardModes>) => {
+  const navigate = (mode: (typeof tabs)[number]["value"]) => {
     setIsLoading(mode);
-    switch (mode) {
-      case "class":
-        router.push(`/leaderboard/class/${extra.code}?school=${extra.school}`);
-        break;
-      case "school":
-        router.push(`/leaderboard/school/${extra.code}?school=${extra.school}`);
-        break;
-      case "global":
-        router.push(`/leaderboard/global/${extra.code}?school=${extra.school}`);
-        break;
-      // case "teams":
-      //   router.push(`/leaderboard/global/${extra.code}?school=${extra.school}`);
-      //   break;
-    }
+    router.push(leaderboardHref(mode, extra.code, extra.school));
   };
 
   const tabs = [
@@ -50,12 +38,7 @@ export default function ModeSwitch({
       icon: <GlobeIcon className="h-4 w-4" />,
       label: "Global",
     },
-    // {
-    //   value: "teams",
-    //   icon: <UsersIcon className="h-4 w-4" />,
-    //   label: "Teams",
-    // },
-  ];
+  ] as const;
 
   return (
     <Tabs value={defaultValue}>
@@ -66,7 +49,7 @@ export default function ModeSwitch({
             value={value}
             className="cursor-pointer"
             onClick={() => {
-              if (value !== defaultValue) navigate(value as z.infer<typeof leaderboardModes>);
+              if (value !== defaultValue) navigate(value);
             }}
           >
             <div className="flex items-center gap-1">

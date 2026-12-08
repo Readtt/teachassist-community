@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Fragment } from "react";
 import { classCodeToGlobalCode } from "~/lib/utils";
+import { leaderboardPage } from "~/lib/leaderboard-navigation";
 import { auth } from "~/server/auth";
 import { getRankingsData } from "~/server/queries";
 import AnonymousSwitch from "../../_components/anonymous-switch";
@@ -17,7 +18,7 @@ export default async function Page({
 }: {
   params: Promise<{ code: string }>;
   searchParams: Promise<{
-    page: string | undefined;
+    page: string | string[] | undefined;
     school: string | undefined;
   }>;
 }) {
@@ -29,7 +30,7 @@ export default async function Page({
   const { code: classCode } = await params;
   const { page: pageParam, school: schoolParam } = await searchParams;
   if (!schoolParam) redirect("/leaderboard");
-  const page = parseInt(pageParam ?? "1");
+  const page = leaderboardPage(pageParam);
 
   const { data } = await getRankingsData({
     mode: "school",
