@@ -88,7 +88,7 @@ export default async function UpdatesPage() {
           <section key={group.heading} aria-labelledby={`h-${group.heading}`}>
             <h2
               id={`h-${group.heading}`}
-              className="text-muted-foreground mb-3 text-[13px] font-medium"
+              className="mb-3 text-sm font-semibold"
             >
               {group.heading}
             </h2>
@@ -105,13 +105,12 @@ export default async function UpdatesPage() {
                     />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-medium">
-                      {title}
-                      <span className="text-muted-foreground font-normal sm:hidden">
-                        {" "}
-                        · {when}
+                    <div className="flex items-baseline justify-between gap-3">
+                      <h3 className="text-sm font-medium">{title}</h3>
+                      <span className="text-muted-foreground shrink-0 text-[13px] sm:hidden">
+                        {when}
                       </span>
-                    </h3>
+                    </div>
                     <p className="text-muted-foreground mt-0.5 text-[13px] text-pretty">
                       {body}
                     </p>

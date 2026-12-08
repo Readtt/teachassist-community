@@ -91,7 +91,12 @@ export async function RankingsView({
               {data.className ?? scopeCode}
             </h1>
             <p className="text-muted-foreground truncate text-[13px]">
-              <span className="font-mono">{scopeCode}</span> ·{" "}
+              {/* Without a course name the title is already the code; don't repeat it. */}
+              {data.className && (
+                <>
+                  <span className="font-mono">{scopeCode}</span> ·{" "}
+                </>
+              )}
               {mode === "global" ? "All schools" : school}
             </p>
           </div>
@@ -147,12 +152,6 @@ export async function RankingsView({
               <dd className="text-muted-foreground mt-0.5 truncate text-xs">
                 {t.sub}
               </dd>
-              {i === 0 && (
-                <span
-                  aria-hidden
-                  className="bg-foreground absolute inset-x-0 bottom-0 h-0.5"
-                />
-              )}
             </div>
           ))}
         </dl>

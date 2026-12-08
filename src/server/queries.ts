@@ -233,8 +233,9 @@ export async function getRankingsData({
 
   // Mark, rank and chart marker all come from the student's row in this scope, so a
   // school or district view opened from another section still shows their own mark.
+  // sortedMarks is highest first, so this is the same row the rank above came from.
   const studentAverage =
-    allMarks.find((m) => m.userId === session.user.id)?.overallMark ??
+    sortedMarks.find((m) => m.userId === session.user.id)?.overallMark ??
     studentCourse?.overallMark ??
     null;
 
@@ -329,7 +330,8 @@ export async function getUserClassStandings() {
         WHERE u.is_active = true AND o.code = c.code AND o.school_identifier = c.school_identifier
           AND o.overall_mark > c.overall_mark) + 1 AS rank,
       (SELECT COUNT(*) FROM ${course} AS o INNER JOIN ${user} AS u ON o.user_id = u.id
-        WHERE u.is_active = true AND o.code = c.code AND o.school_identifier = c.school_identifier) AS total
+        WHERE u.is_active = true AND o.code = c.code AND o.school_identifier = c.school_identifier
+          AND o.overall_mark IS NOT NULL) AS total
     FROM ${course} AS c
     INNER JOIN ${user} AS me ON c.user_id = me.id
     WHERE c.user_id = ${session.user.id} AND me.is_active = true AND c.overall_mark IS NOT NULL

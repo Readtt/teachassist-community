@@ -106,13 +106,18 @@ export default function LeaderboardTable({
                       <span className="tabular">
                         {formatMark(r.overallMark)}
                       </span>
+                      {isMe && (
+                        <Badge variant="solid" className="md:hidden">
+                          You
+                        </Badge>
+                      )}
                     </p>
                     <p className="text-muted-foreground mt-0.5 hidden pl-[18px] text-xs md:block">
                       {markLabel(r)}
                     </p>
                   </div>
 
-                  <div className="col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-2 pl-[18px] md:col-span-1 md:col-start-auto md:row-start-auto md:pl-0">
+                  <div className="col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-2.5 pl-[18px] md:col-span-1 md:col-start-auto md:row-start-auto md:pl-0">
                     {r.studentId ? (
                       <span className="font-mono text-[13px]">
                         {r.studentId}
@@ -120,16 +125,20 @@ export default function LeaderboardTable({
                     ) : (
                       <span
                         aria-label="Anonymous student"
-                        className="text-muted-foreground font-mono text-[13px] tracking-widest select-none"
+                        className="text-muted-foreground font-mono text-[13px] tracking-wider select-none"
                       >
                         <span className="md:hidden">•••••</span>
                         <span className="hidden md:inline">•••••••••</span>
                       </span>
                     )}
-                    {isMe && <Badge variant="solid">You</Badge>}
+                    {isMe && (
+                      <Badge variant="solid" className="hidden md:inline-flex">
+                        You
+                      </Badge>
+                    )}
                     {mode !== "class" && (
                       <span className="text-muted-foreground min-w-0 truncate text-xs md:hidden">
-                        · <span className="font-mono">{r.code}</span>
+                        <span className="font-mono">{r.code}</span>
                         {mode === "global" && <> · {school}</>}
                       </span>
                     )}

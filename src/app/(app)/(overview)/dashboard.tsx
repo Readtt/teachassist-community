@@ -94,9 +94,12 @@ export default function Dashboard({
                 setQuery("");
                 searchRef.current?.focus();
               }}
-              className="text-muted-foreground bg-secondary hover:text-foreground absolute top-1/2 right-2 h-6 -translate-y-1/2 cursor-pointer rounded border px-1.5 text-[11px]"
+              aria-label="Clear search"
+              className="text-muted-foreground sm:bg-secondary hover:text-foreground absolute top-1/2 right-2 flex h-6 min-w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[11px] sm:border sm:px-1.5"
             >
-              Esc
+              {/* A keycap only means something with a keyboard. */}
+              <X aria-hidden className="size-4 sm:hidden" />
+              <span className="hidden sm:inline">Esc</span>
             </button>
           )}
         </div>
@@ -201,7 +204,9 @@ function SyncButton() {
             ? `Next sync in ${cooldown}`
             : "Sync grades"}
       </span>
-      <span className="sm:hidden">{isSyncing ? "Syncing" : "Sync"}</span>
+      <span className="sm:hidden">
+        {isSyncing ? "Syncing" : (cooldown ?? "Sync")}
+      </span>
     </Button>
   );
 }
@@ -328,8 +333,8 @@ function Privacy({ classes }: { classes: UserClass[] }) {
             </Link>
           }
         >
-          Other students only see a rank and a mark, never your student number.
-          You can set anonymity per class.
+          Leaderboards never show your student number to other students. You can
+          set anonymity per class.
         </EmptyState>
       </Card>
     </section>

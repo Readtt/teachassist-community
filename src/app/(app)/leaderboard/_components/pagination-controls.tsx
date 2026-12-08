@@ -30,7 +30,8 @@ export default function PaginationControls({
   };
 
   if (totalRecords === 0) return null;
-  const first = Math.min(totalRecords, (currentPage - 1) * pageSize + 1);
+  const pastEnd = currentPage > maxPages;
+  const first = (currentPage - 1) * pageSize + 1;
   const last = Math.min(totalRecords, currentPage * pageSize);
   const hasPrev = currentPage > 1;
   // A saved link can point past the last page once results shrink; keep a way back.
@@ -43,9 +44,9 @@ export default function PaginationControls({
       className="flex items-center justify-between gap-3 pt-3"
     >
       <p className="text-muted-foreground tabular text-[13px]">
-        {first.toLocaleString("en-CA")}–{last.toLocaleString("en-CA")} of{" "}
-        {totalRecords.toLocaleString("en-CA")}{" "}
-        {totalRecords === 1 ? noun[0] : noun[1]}
+        {pastEnd
+          ? `Page ${currentPage} is past the end. There are ${maxPages} page${maxPages === 1 ? "" : "s"}.`
+          : `${first.toLocaleString("en-CA")}–${last.toLocaleString("en-CA")} of ${totalRecords.toLocaleString("en-CA")} ${totalRecords === 1 ? noun[0] : noun[1]}`}
       </p>
       {(maxPages > 1 || currentPage > 1) && (
         <div className="flex items-center gap-2">

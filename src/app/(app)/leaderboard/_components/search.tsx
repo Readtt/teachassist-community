@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchIcon } from "lucide-react";
+import { SearchIcon, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Spinner } from "~/components/ui/spinner";
@@ -100,9 +100,12 @@ export default function Search() {
             handleChange("");
             inputRef.current?.focus();
           }}
-          className="text-muted-foreground bg-secondary hover:text-foreground absolute top-1/2 right-2 h-6 -translate-y-1/2 cursor-pointer rounded border px-1.5 text-[11px]"
+          aria-label="Clear search"
+          className="text-muted-foreground sm:bg-secondary hover:text-foreground absolute top-1/2 right-2 flex h-6 min-w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[11px] sm:border sm:px-1.5"
         >
-          Esc
+          {/* A keycap only means something with a keyboard. */}
+          <X aria-hidden className="size-4 sm:hidden" />
+          <span className="hidden sm:inline">Esc</span>
         </button>
       )}
     </form>

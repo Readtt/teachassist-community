@@ -1,7 +1,8 @@
-import { BookOpen, ChevronRight, SearchX } from "lucide-react";
+import { BookOpen, ChevronRight, School, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "~/components/empty-state";
+import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import { formatMark } from "~/lib/format";
 import { leaderboardHref, leaderboardPage } from "~/lib/leaderboard-navigation";
@@ -126,8 +127,8 @@ function ClassList({ rows }: { rows: Row[] }) {
           className={cn(
             "hover:bg-secondary/60 focus-visible:ring-ring grid items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset",
             withMark
-              ? "grid-cols-[32px_minmax(0,1fr)_64px_16px] md:grid-cols-[32px_minmax(0,22rem)_minmax(0,1fr)_72px_16px]"
-              : "grid-cols-[32px_minmax(0,1fr)_16px] md:grid-cols-[32px_minmax(0,22rem)_minmax(0,1fr)_16px]",
+              ? "grid-cols-[32px_minmax(0,1fr)_64px_16px] md:grid-cols-[32px_minmax(0,1fr)_auto_72px_16px]"
+              : "grid-cols-[32px_minmax(0,1fr)_16px] md:grid-cols-[32px_minmax(0,1fr)_auto_16px]",
           )}
         >
           <CourseTile code={r.code} />
@@ -141,9 +142,11 @@ function ClassList({ rows }: { rows: Row[] }) {
               </span>
             </p>
           </div>
-          <p className="text-muted-foreground hidden truncate text-[13px] md:block">
-            {r.school}
-          </p>
+          {/* Like the repo pill in Vercel's project rows: context sits next to the trailing value. */}
+          <Badge variant="chip" className="hidden max-w-64 md:inline-flex">
+            <School aria-hidden />
+            <span className="truncate">{r.school}</span>
+          </Badge>
           {withMark && (
             <span className="tabular text-right text-sm font-medium">
               {formatMark(r.mark ?? null)}

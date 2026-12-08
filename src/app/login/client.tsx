@@ -109,7 +109,7 @@ export default function Login({
 
       <main className="flex flex-1 flex-col items-center px-6 pt-[8vh] pb-12 sm:pt-[12vh]">
         <div className="w-full max-w-[320px]">
-          <h1 className="text-center text-[28px] leading-tight font-semibold tracking-tight sm:text-[32px]">
+          <h1 className="text-center text-[28px] leading-tight font-semibold tracking-tight sm:-mx-12 sm:text-[32px] sm:whitespace-nowrap">
             Log in to TA Community
           </h1>
           <p className="text-muted-foreground mt-2 text-center text-sm text-balance">
