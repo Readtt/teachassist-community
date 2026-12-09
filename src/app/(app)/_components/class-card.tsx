@@ -113,7 +113,8 @@ export function ClassCard({
       {/* Mark and rank lead the last row and the period chip trails the mark, so
           every card has the same three bands and phones fit more per screen. */}
       <div className="mt-auto flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        {/* Two lines tall even without a mark, so chips line up across cards. */}
+        <div className="min-h-[41px] min-w-0">
           <MarkLines c={c} standing={standing} />
         </div>
         <Badge variant="chip" className="max-w-[55%] shrink-0">

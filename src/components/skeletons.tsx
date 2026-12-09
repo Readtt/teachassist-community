@@ -148,8 +148,8 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_200px_96px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_200px_minmax(0,1.4fr)_96px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_240px_minmax(0,1fr)_96px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_240px_200px_minmax(0,1fr)_96px]",
 };
 
 const SCOPES = [
@@ -254,7 +254,7 @@ export function RankingsSkeleton({
                   />
                 ))}
               </div>
-              <Line box="mt-2 h-4" className="h-2.5 w-full" />
+              <Line box="mt-2 h-8 sm:h-4" className="h-2.5 w-full" />
             </div>
           </div>
         </div>
