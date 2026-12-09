@@ -17,8 +17,8 @@ type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 // A mark bar takes the spare width, like the bars in Vercel Analytics' tables,
 // so no row has an empty band before Synced.
 const TRACKS = {
-  class: "md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
-  wide: "md:grid-cols-[64px_320px_minmax(0,200px)_minmax(0,1fr)_96px]",
+  class: "md:grid-cols-[64px_320px_minmax(0,1fr)_72px]",
+  wide: "md:grid-cols-[64px_320px_minmax(0,200px)_minmax(0,1fr)_72px]",
 };
 
 function MarkBar({
@@ -29,19 +29,21 @@ function MarkBar({
   isMe: boolean;
 }) {
   const pct = mark == null ? null : Number(mark);
+  // No track without a mark, so an unmarked row never reads as a zero.
+  const show = pct != null && Number.isFinite(pct);
   return (
     <div aria-hidden className="hidden items-center md:flex">
-      <span className="bg-secondary relative h-1.5 w-full max-w-[480px] overflow-hidden rounded-full">
-        {pct != null && Number.isFinite(pct) && (
+      {show && (
+        <span className="bg-secondary relative h-1.5 w-full overflow-hidden rounded-full">
           <span
             className={cn(
               "absolute inset-y-0 left-0 rounded-full",
-              isMe ? "bg-brand" : "bg-foreground/25",
+              isMe ? "bg-brand" : "bg-muted-foreground/30",
             )}
             style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
           />
-        )}
-      </span>
+        </span>
+      )}
     </div>
   );
 }

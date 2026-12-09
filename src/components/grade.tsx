@@ -22,12 +22,15 @@ export function GradeRing({
   return (
     <span
       className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center",
+        // Framed like the status button on Vercel's deployment rows, so the
+        // arc reads as a gauge rather than a spinner.
+        "bg-card inline-flex size-8 shrink-0 items-center justify-center rounded-full border",
         className,
       )}
       aria-hidden
     >
-      <svg viewBox="0 0 24 24" className="size-6 -rotate-90">
+      <svg viewBox="0 0 24 24" className="size-5 -rotate-90">
+        {/* Dashed with no mark yet, so it never reads as an empty score. */}
         <circle
           cx="12"
           cy="12"
@@ -35,6 +38,7 @@ export function GradeRing({
           fill="none"
           stroke="var(--border)"
           strokeWidth="2.5"
+          strokeDasharray={value == null ? "2.4 2.6" : undefined}
         />
         {value != null && (
           <circle

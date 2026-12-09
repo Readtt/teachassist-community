@@ -100,7 +100,7 @@ export function ClassCard({
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
       className="bg-card focus-visible:ring-ring group flex flex-col gap-3 rounded-xl border p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] outline-none hover:border-[#c9c9c9] hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)] focus-visible:ring-2 dark:shadow-none dark:hover:border-[#454545]"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <CourseTile code={c.code} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{c.name ?? c.code}</p>
@@ -110,7 +110,7 @@ export function ClassCard({
         </div>
         {/* Trailing controls share the title row, like the status icon and menu
             on Vercel's project cards, so the mark and rank get the full width. */}
-        <Badge variant="chip" className="max-w-[45%] shrink-0">
+        <Badge variant="chip" className="max-w-[45%] shrink-0 px-2">
           <PeriodChipBody c={c} showSchool={showSchool} />
         </Badge>
         <GradeRing mark={c.overallMark} />
@@ -135,7 +135,7 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px_16px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px_16px] @2xl:grid-cols-[32px_minmax(0,1fr)_176px_minmax(0,160px)_32px_16px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px_16px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px_16px] @2xl:grid-cols-[32px_minmax(0,280px)_minmax(176px,1fr)_minmax(0,160px)_32px_16px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
@@ -169,7 +169,7 @@ export function ClassRow({
       <div className="hidden min-w-0 @md:block">
         <MarkLines c={c} standing={standing} />
       </div>
-      {/* The name takes the spare width; the period, ring and chevron form one
+      {/* The mark follows the name closely; the period, ring and chevron form one
           trailing cluster, like the repo chip and status in Vercel's project list. */}
       <Badge
         variant="chip"

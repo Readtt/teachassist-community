@@ -112,7 +112,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px_16px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px_16px] @2xl:grid-cols-[32px_minmax(0,1fr)_176px_minmax(0,160px)_32px_16px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px_16px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px_16px] @2xl:grid-cols-[32px_minmax(0,280px)_minmax(176px,1fr)_minmax(0,160px)_32px_16px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -134,7 +134,7 @@ export function ListSkeleton({
           )}
           {columns ? (
             <>
-              <Bone className="size-5 justify-self-center rounded-full" />
+              <Bone className="size-8 rounded-full" />
               <ChevronRight
                 aria-hidden
                 className="text-muted-foreground/50 size-4"
@@ -152,8 +152,8 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,200px)_minmax(0,1fr)_96px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,1fr)_72px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,200px)_minmax(0,1fr)_72px]",
 };
 
 const SCOPES = [
@@ -305,7 +305,7 @@ export function RankingsSkeleton({
                 </div>
               )}
               <div className="hidden md:block">
-                <Bone className="h-1.5 w-full max-w-[480px] rounded-full" />
+                <Bone className="h-1.5 w-full rounded-full" />
               </div>
               <Line
                 small
