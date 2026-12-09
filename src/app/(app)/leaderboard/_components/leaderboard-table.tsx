@@ -15,8 +15,8 @@ type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 // row is anonymous, so a named student (and your You badge) follows the mark
 // instead. The class view also drops Class, which would repeat the header.
 const TRACKS = {
-  // Same Rank and Mark tracks in every scope; with no Class column, Synced takes
-  // its slot so the table keeps one grid across tabs.
+  // Same Rank and Mark tracks in every scope; with no Class column, Synced
+  // fills the rest of the row and stays flush right, as on the other tabs.
   class: "md:grid-cols-[64px_320px_minmax(0,1fr)]",
   wide: "md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
 };
@@ -76,10 +76,7 @@ export default function LeaderboardTable({
             <span role="columnheader">Rank</span>
             <span role="columnheader">Mark</span>
             {mode !== "class" && <span role="columnheader">Class</span>}
-            <span
-              role="columnheader"
-              className={cn(mode === "class" ? "text-left" : "text-right")}
-            >
+            <span role="columnheader" className="text-right">
               Synced
             </span>
           </div>
@@ -209,7 +206,6 @@ export default function LeaderboardTable({
                   <span
                     className={cn(
                       "text-muted-foreground tabular col-start-3 row-start-1 text-right text-[13px] md:col-start-auto md:row-start-auto",
-                      mode === "class" && "md:text-left",
                     )}
                   >
                     {timeAgo(r.lastSyncedAt, now)}

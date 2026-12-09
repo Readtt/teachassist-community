@@ -273,9 +273,7 @@ export function RankingsSkeleton({
           <span>Rank</span>
           <span>Mark</span>
           {mode !== "class" && <span>Class</span>}
-          <span className={mode === "class" ? "text-left" : "text-right"}>
-            Synced
-          </span>
+          <span className="text-right">Synced</span>
         </div>
         <div className="divide-y">
           {Array.from({ length: 8 }, (_, i) => (
@@ -305,7 +303,6 @@ export function RankingsSkeleton({
                 small
                 box={cn(
                   "col-start-3 row-start-1 justify-end md:col-start-auto md:row-start-auto",
-                  mode === "class" && "md:justify-start",
                 )}
                 className="w-12"
               />
