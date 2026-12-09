@@ -114,7 +114,7 @@ export default function Distribution({
                           bottom: `calc(${(b.count / top) * 100}% + 6px)`,
                         }}
                       >
-                        You
+                        You · {shortRange(b)}
                       </span>
                     )}
                     <span
@@ -150,9 +150,7 @@ export default function Distribution({
                   )}
                   style={{ left: `${((i + 0.5) / buckets.length) * 100}%` }}
                 >
-                  {i === 0
-                    ? "<50"
-                    : `${b.from}–${b.to === 100 ? 100 : b.to - 1}`}
+                  {shortRange(b)}
                 </span>
               ))}
             </div>
@@ -167,6 +165,11 @@ export default function Distribution({
 function averageX(mark: number, count: number) {
   const slot = mark < 50 ? mark / 50 : 1 + (Math.min(mark, 100) - 50) / 5;
   return (slot / count) * 100;
+}
+
+// The axis and "You" tag name each bucket by the whole marks it holds: <50, 75–79, 95–100.
+function shortRange(b: Bucket) {
+  return b.from === 0 ? "<50" : `${b.from}–${b.to === 100 ? 100 : b.to - 1}`;
 }
 
 function label(b: Bucket) {

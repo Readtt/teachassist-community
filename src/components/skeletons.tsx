@@ -145,7 +145,7 @@ export function ListSkeleton({
 const TABLE = {
   class:
     "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_minmax(0,1fr)_96px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_minmax(0,1fr)_minmax(0,1fr)_96px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_180px_minmax(0,1fr)_96px]",
 };
 
 const SCOPES = [

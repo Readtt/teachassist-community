@@ -15,7 +15,7 @@ type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 // every row would repeat the code the header already shows.
 const TRACKS = {
   class: "md:grid-cols-[64px_200px_minmax(0,1fr)_96px]",
-  wide: "md:grid-cols-[64px_200px_minmax(0,1fr)_minmax(0,1fr)_96px]",
+  wide: "md:grid-cols-[64px_200px_180px_minmax(0,1fr)_96px]",
 };
 
 // Modelled on Vercel's Deployments list: dense rows, status dot, mono identifiers, time on the right.
@@ -148,9 +148,9 @@ export default function LeaderboardTable({
                     ) : (
                       <span
                         aria-label="Anonymous student"
-                        className="text-muted-foreground font-mono text-[13px] tracking-wider select-none max-md:hidden"
+                        className="text-subtle text-[13px] select-none max-md:hidden"
                       >
-                        •••••••••
+                        —
                       </span>
                     )}
                     {isMe && (
