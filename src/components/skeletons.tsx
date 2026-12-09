@@ -145,7 +145,7 @@ export function ListSkeleton({
 const TABLE = {
   class:
     "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_minmax(0,1fr)_96px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_200px_minmax(0,1fr)_96px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_200px_minmax(0,1fr)_minmax(0,1fr)_96px]",
 };
 
 const SCOPES = [
@@ -282,7 +282,10 @@ export function RankingsSkeleton({
               <Line className="w-14" />
               <Line
                 small
-                box="col-span-2 col-start-2 row-start-2 md:col-span-1 md:col-start-auto md:row-start-auto"
+                box={cn(
+                  "col-span-2 col-start-2 row-start-2 md:col-span-1 md:col-start-auto md:row-start-auto",
+                  mode === "class" && "max-md:hidden",
+                )}
                 className="w-32"
               />
               {mode !== "class" && (

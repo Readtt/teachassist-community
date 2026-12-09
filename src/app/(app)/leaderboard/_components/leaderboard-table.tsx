@@ -15,7 +15,7 @@ type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 // every row would repeat the code the header already shows.
 const TRACKS = {
   class: "md:grid-cols-[64px_200px_minmax(0,1fr)_96px]",
-  wide: "md:grid-cols-[64px_200px_200px_minmax(0,1fr)_96px]",
+  wide: "md:grid-cols-[64px_200px_minmax(0,1fr)_minmax(0,1fr)_96px]",
 };
 
 // Modelled on Vercel's Deployments list: dense rows, status dot, mono identifiers, time on the right.
@@ -137,6 +137,8 @@ export default function LeaderboardTable({
                   <div
                     className={cn(
                       "col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 md:col-span-1 md:col-start-auto md:row-start-auto md:gap-2.5 md:pl-0",
+                      // Phones have nothing to show for an anonymous student in the class view.
+                      mode === "class" && !r.studentId && "max-md:hidden",
                     )}
                   >
                     {r.studentId ? (
@@ -146,7 +148,7 @@ export default function LeaderboardTable({
                     ) : (
                       <span
                         aria-label="Anonymous student"
-                        className="text-muted-foreground font-mono text-[13px] tracking-wider select-none"
+                        className="text-muted-foreground font-mono text-[13px] tracking-wider select-none max-md:hidden"
                       >
                         •••••••••
                       </span>
@@ -157,19 +159,22 @@ export default function LeaderboardTable({
                       </Badge>
                     )}
                     {/* Phones lead the second line with the class, so it starts
-                        at the same spot in every row; the student follows. */}
+                        at the same spot in every row; a named student follows,
+                        and the anonymous mask is left out. */}
                     {mode !== "class" && (
                       <>
                         <span className="text-muted-foreground order-first min-w-0 truncate text-xs md:hidden">
                           <span className="font-mono">{r.code}</span>
                           {mode === "global" && <> · {school}</>}
                         </span>
-                        <span
-                          aria-hidden
-                          className="text-subtle order-first text-xs md:hidden"
-                        >
-                          ·
-                        </span>
+                        {r.studentId && (
+                          <span
+                            aria-hidden
+                            className="text-subtle order-first text-xs md:hidden"
+                          >
+                            ·
+                          </span>
+                        )}
                       </>
                     )}
                   </div>

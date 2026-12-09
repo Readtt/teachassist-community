@@ -139,18 +139,20 @@ export default function Distribution({
               aria-hidden
               className="text-muted-foreground tabular relative mt-2 h-4 text-[11px]"
             >
-              {/* One scheme: each bar is labelled under its centre with where it starts. */}
+              {/* Each bar is labelled under its centre with the range it counts. */}
               {buckets.map((b, i) => (
                 <span
                   key={b.from}
                   className={cn(
-                    "absolute top-0 -translate-x-1/2",
+                    "absolute top-0 -translate-x-1/2 whitespace-nowrap",
                     // Phones label every other bar from the first: <50, 55, 65 … 95.
                     i % 2 === 1 && "max-sm:invisible",
                   )}
                   style={{ left: `${((i + 0.5) / buckets.length) * 100}%` }}
                 >
-                  {i === 0 ? "<50" : b.from}
+                  {i === 0
+                    ? "<50"
+                    : `${b.from}–${b.to === 100 ? 100 : b.to - 1}`}
                 </span>
               ))}
             </div>
