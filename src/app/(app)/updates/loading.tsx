@@ -5,7 +5,7 @@ export default function Loading() {
     <div
       role="status"
       aria-label="Loading updates"
-      className="mx-auto w-full max-w-[1400px] px-4 py-5 *:max-w-3xl sm:px-6 sm:py-6"
+      className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6"
     >
       <span className="mb-2 flex h-6 items-center">
         <Bone className="h-4 w-32" />

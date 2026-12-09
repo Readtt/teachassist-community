@@ -111,7 +111,8 @@ export default function LeaderboardTable({
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-medium">
                       {r.overallMark == null ? (
-                        <span className="text-muted-foreground font-normal">
+                        // Indented past the status dot, so it starts where marks do.
+                        <span className="text-muted-foreground pl-[18px] font-normal">
                           No mark yet
                         </span>
                       ) : (
@@ -139,8 +140,8 @@ export default function LeaderboardTable({
                       "col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 md:col-span-1 md:col-start-auto md:row-start-auto md:gap-2.5 md:pl-0",
                       // Phones have nothing to show for an anonymous student in the class view.
                       mode === "class" && !r.studentId && "max-md:hidden",
-                      // On phones the second line starts under the mark, past the status dot.
-                      r.overallMark != null && "max-md:pl-[18px]",
+                      // On phones the second line starts under the mark text, past the status dot.
+                      "max-md:pl-[18px]",
                     )}
                   >
                     {r.studentId ? (
@@ -148,12 +149,8 @@ export default function LeaderboardTable({
                         {r.studentId}
                       </span>
                     ) : (
-                      <span
-                        aria-label="Anonymous student"
-                        className="text-subtle text-[13px] select-none max-md:hidden"
-                      >
-                        —
-                      </span>
+                      // Anonymous cells stay blank so only your own row stands out.
+                      <span className="sr-only">Anonymous student</span>
                     )}
                     {isMe && (
                       <Badge variant="solid" className="hidden md:inline-flex">

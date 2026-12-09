@@ -254,7 +254,7 @@ export function RankingsSkeleton({
                   />
                 ))}
               </div>
-              <Line box="mt-2 h-8 sm:h-4" className="h-2.5 w-full" />
+              <Line box="mt-2 h-4" className="h-2.5 w-full" />
             </div>
           </div>
         </div>

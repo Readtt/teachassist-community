@@ -79,7 +79,7 @@ const groups: { heading: string; entries: Entry[] }[] = [
 export default async function UpdatesPage() {
   await requireSession();
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 *:max-w-3xl sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
       {/* The top bar already names the page, like Vercel's Activity view. */}
       <h1 className="sr-only">What&apos;s new</h1>
       <div className="flex flex-col gap-7">
@@ -91,7 +91,8 @@ export default async function UpdatesPage() {
             >
               {group.heading}
             </h2>
-            {/* Unboxed rows on the canvas, like Vercel's Activity log. */}
+            {/* Unboxed rows across the full width with dates at the right edge, like
+                Vercel's Activity log; only the description is capped. */}
             <ol className="flex flex-col">
               {group.entries.map(({ icon: Icon, title, body, when }) => (
                 <li

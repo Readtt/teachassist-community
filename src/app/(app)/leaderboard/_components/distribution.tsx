@@ -134,10 +134,20 @@ export default function Distribution({
                 ))}
               </ol>
             </div>
+            {/* Phones label every other bar, so a faint tick marks each one. */}
+            <div aria-hidden className="relative h-1 sm:hidden">
+              {buckets.map((b, i) => (
+                <span
+                  key={b.from}
+                  className="bg-border absolute top-0 h-1 w-px"
+                  style={{ left: `${((i + 0.5) / buckets.length) * 100}%` }}
+                />
+              ))}
+            </div>
             {/* Bars are equal-width buckets, so labels name each bucket rather than a linear scale. */}
             <div
               aria-hidden
-              className="text-muted-foreground tabular relative mt-2 h-8 text-[11px] sm:h-4"
+              className="text-muted-foreground tabular relative mt-1 h-4 text-[11px] sm:mt-2"
             >
               {/* Each bar is labelled under its centre with the range it counts. */}
               {buckets.map((b, i) => (
@@ -145,9 +155,9 @@ export default function Distribution({
                   key={b.from}
                   className={cn(
                     "absolute top-0 -translate-x-1/2 whitespace-nowrap",
-                    // Phones label every bar in two staggered rows, so the rhythm
-                    // stays even and both ends and your range are always named.
-                    i % 2 === 1 && "max-sm:top-4",
+                    // Phones label every other bar on one row (<50, 55, 65 … 95),
+                    // always including your range and dropping its neighbours.
+                    !phoneLabel(i, mine) && "max-sm:invisible",
                     i === mine && "text-foreground font-medium",
                   )}
                   style={{ left: `${((i + 0.5) / buckets.length) * 100}%` }}
@@ -170,6 +180,14 @@ function averageX(mark: number, count: number) {
 }
 
 // The axis and "You" tag name each bucket by the whole marks it holds: <50, 75–79, 95–100.
+function phoneLabel(i: number, mine: number) {
+  if (mine >= 0 && mine % 2 === 1) {
+    if (i === mine) return true;
+    if (Math.abs(i - mine) === 1) return false;
+  }
+  return i % 2 === 0;
+}
+
 function shortRange(b: Bucket) {
   return b.from === 0 ? "<50" : `${b.from}–${b.to === 100 ? 100 : b.to - 1}`;
 }
