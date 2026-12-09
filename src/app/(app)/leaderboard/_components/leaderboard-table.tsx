@@ -14,11 +14,11 @@ type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 // Desktop tracks sized to their content. There is no Student column: almost every
 // row is anonymous, so a named student (and your You badge) follows the mark
 // instead. The class view also drops Class, which would repeat the header.
-// A mark bar takes the spare width, like the bars in Vercel Analytics' tables,
-// so no row has an empty band before Synced.
+// The last text column takes the spare width, then a short headed meter sits
+// just before Synced, so the marks stay the focus of each row.
 const TRACKS = {
-  class: "md:grid-cols-[64px_320px_minmax(0,1fr)_72px]",
-  wide: "md:grid-cols-[64px_320px_minmax(0,200px)_minmax(0,1fr)_72px]",
+  class: "md:grid-cols-[64px_minmax(0,1fr)_96px_72px]",
+  wide: "md:grid-cols-[64px_320px_minmax(0,1fr)_96px_72px]",
 };
 
 function MarkBar({
@@ -103,7 +103,7 @@ export default function LeaderboardTable({
             <span role="columnheader">Rank</span>
             <span role="columnheader">Mark</span>
             {mode !== "class" && <span role="columnheader">Class</span>}
-            <span aria-hidden />
+            <span aria-hidden>Out of 100</span>
             <span role="columnheader" className="text-right">
               Synced
             </span>

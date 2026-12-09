@@ -135,7 +135,7 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px_16px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px_16px] @2xl:grid-cols-[32px_minmax(0,280px)_minmax(176px,1fr)_minmax(0,160px)_32px_16px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px_16px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px_16px] @2xl:grid-cols-[32px_minmax(0,1.2fr)_minmax(176px,1fr)_minmax(0,1fr)_32px_16px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
@@ -169,11 +169,11 @@ export function ClassRow({
       <div className="hidden min-w-0 @md:block">
         <MarkLines c={c} standing={standing} />
       </div>
-      {/* The mark follows the name closely; the period, ring and chevron form one
-          trailing cluster, like the repo chip and status in Vercel's project list. */}
+      {/* Proportional columns spread name, mark and period across the row, like
+          name, commit and repo chip in Vercel's project list; ring and chevron close it. */}
       <Badge
         variant="chip"
-        className="hidden max-w-full justify-self-end @2xl:inline-flex"
+        className="hidden max-w-full justify-self-start @2xl:inline-flex"
       >
         <PeriodChipBody c={c} showSchool={showSchool} />
       </Badge>

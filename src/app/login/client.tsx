@@ -46,7 +46,6 @@ export default function Login({
     defaultValues: { studentId: "", password: "" },
   });
   const submitting = form.formState.isSubmitting;
-  const rootError = form.formState.errors.root;
 
   useEffect(() => {
     if (!submitting) return setStep(0);
@@ -136,9 +135,11 @@ export default function Login({
                         maxLength={9}
                         placeholder="Student number"
                         className="h-12 text-base sm:text-[15px]"
-                        // A rejected sign-in outlines both fields, like a validation error.
-                        aria-invalid={!!fieldState.error || !!rootError}
+                        // A rejected sign-in gets one form-level message, so only
+                        // field-specific validation outlines a field.
+                        aria-invalid={!!fieldState.error}
                         {...field}
+                        disabled={submitting}
                       />
                     </FormControl>
                     <FormMessage className="mb-0.5 flex items-start gap-1.5 text-[13px]" />
@@ -159,8 +160,9 @@ export default function Login({
                         autoComplete="current-password"
                         placeholder="Teachassist password"
                         className="h-12 text-base sm:text-[15px]"
-                        aria-invalid={!!fieldState.error || !!rootError}
+                        aria-invalid={!!fieldState.error}
                         {...field}
+                        disabled={submitting}
                       />
                     </FormControl>
                     <FormMessage className="mb-0.5 flex items-start gap-1.5 text-[13px]" />
@@ -195,7 +197,10 @@ export default function Login({
             className={cn(
               buttonVariants({ variant: "outline" }),
               "h-12 w-full text-[15px]",
+              // Everything greys out while a sign-in is in flight, like Vercel's login.
+              submitting && "pointer-events-none opacity-50",
             )}
+            aria-disabled={submitting || undefined}
           >
             Open the official Teachassist <ArrowUpRight aria-hidden />
           </a>
