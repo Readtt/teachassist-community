@@ -1,4 +1,4 @@
-import { BookOpen, Globe, School } from "lucide-react";
+import { BookOpen, ChevronRight, Globe, School } from "lucide-react";
 import { Card } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
 
@@ -114,7 +114,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px_16px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px_16px] @2xl:grid-cols-[32px_minmax(0,280px)_minmax(0,176px)_minmax(max-content,1fr)_32px_16px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px_16px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px_16px] @2xl:grid-cols-[32px_minmax(0,1fr)_176px_minmax(0,160px)_32px_16px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -132,12 +132,15 @@ export function ListSkeleton({
             </div>
           )}
           {columns && (
-            <Bone className="hidden h-6 w-20 justify-self-start rounded-full @2xl:block" />
+            <Bone className="hidden h-6 w-20 justify-self-end rounded-full @2xl:block" />
           )}
           {columns ? (
             <>
               <Bone className="size-5 justify-self-center rounded-full" />
-              <span aria-hidden />
+              <ChevronRight
+                aria-hidden
+                className="text-muted-foreground/50 size-4"
+              />
             </>
           ) : (
             <Bone className="ml-auto w-12" />
