@@ -14,11 +14,11 @@ type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 // Desktop tracks sized to their content. There is no Student column: almost every
 // row is anonymous, so a named student (and your You badge) follows the mark
 // instead. The class view also drops Class, which would repeat the header.
-// The last text column takes the spare width, then a short headed meter sits
-// just before Synced, so the marks stay the focus of each row.
+// Proportional columns, like Vercel's Deployments list, so every column holds
+// content and the meter sits close to the values it describes.
 const TRACKS = {
-  class: "md:grid-cols-[64px_minmax(0,1fr)_96px_72px]",
-  wide: "md:grid-cols-[64px_320px_minmax(0,1fr)_96px_72px]",
+  class: "md:grid-cols-[64px_minmax(0,1.4fr)_minmax(0,1fr)_72px]",
+  wide: "md:grid-cols-[64px_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,0.9fr)_72px]",
 };
 
 function MarkBar({
@@ -34,7 +34,7 @@ function MarkBar({
   return (
     <div aria-hidden className="hidden items-center md:flex">
       {show && (
-        <span className="bg-secondary relative h-1.5 w-full overflow-hidden rounded-full">
+        <span className="bg-secondary relative h-1.5 w-full max-w-[160px] overflow-hidden rounded-full">
           <span
             className={cn(
               "absolute inset-y-0 left-0 rounded-full",
