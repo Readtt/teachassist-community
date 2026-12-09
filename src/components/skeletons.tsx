@@ -148,7 +148,7 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_96px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,1fr)]",
   wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
 };
 
@@ -273,7 +273,9 @@ export function RankingsSkeleton({
           <span>Rank</span>
           <span>Mark</span>
           {mode !== "class" && <span>Class</span>}
-          <span className="text-right">Synced</span>
+          <span className={mode === "class" ? "text-left" : "text-right"}>
+            Synced
+          </span>
         </div>
         <div className="divide-y">
           {Array.from({ length: 8 }, (_, i) => (
@@ -301,7 +303,10 @@ export function RankingsSkeleton({
               )}
               <Line
                 small
-                box="col-start-3 row-start-1 justify-end md:col-start-auto md:row-start-auto"
+                box={cn(
+                  "col-start-3 row-start-1 justify-end md:col-start-auto md:row-start-auto",
+                  mode === "class" && "md:justify-start",
+                )}
                 className="w-12"
               />
             </div>
