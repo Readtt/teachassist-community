@@ -11,7 +11,7 @@ export function EmptyState({
   className,
   titleAs: Title = "p",
 }: {
-  icon: LucideIcon;
+  icon?: LucideIcon;
   title: ReactNode;
   children?: ReactNode;
   action?: ReactNode;
@@ -27,10 +27,12 @@ export function EmptyState({
         className,
       )}
     >
-      <span className="bg-card flex size-10 items-center justify-center rounded-full border shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <Icon aria-hidden className="text-muted-foreground size-[18px]" />
-      </span>
-      <Title className="mt-3 text-sm font-semibold">{title}</Title>
+      {Icon && (
+        <span className="bg-card mb-3 flex size-10 items-center justify-center rounded-full border shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <Icon aria-hidden className="text-muted-foreground size-[18px]" />
+        </span>
+      )}
+      <Title className="text-sm font-semibold">{title}</Title>
       {children && (
         <p className="text-muted-foreground mt-1 max-w-[38ch] text-[13px] text-balance">
           {children}

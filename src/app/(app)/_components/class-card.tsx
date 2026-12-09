@@ -1,4 +1,4 @@
-import { Clock, School } from "lucide-react";
+import { ChevronRight, Clock, School } from "lucide-react";
 import Link from "next/link";
 import { GradeRing } from "~/components/grade";
 import { Badge } from "~/components/ui/badge";
@@ -138,7 +138,7 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,320px)_minmax(0,1fr)_max-content_32px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px_16px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px_16px] @2xl:grid-cols-[32px_minmax(0,280px)_minmax(0,176px)_minmax(max-content,1fr)_32px_16px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
@@ -172,13 +172,16 @@ export function ClassRow({
       <div className="hidden min-w-0 @md:block">
         <MarkLines c={c} standing={standing} />
       </div>
+      {/* The period sits right after the mark, like the repo chip in Vercel's
+          project list; the ring and chevron close the row. */}
       <Badge
         variant="chip"
-        className="hidden justify-self-end @2xl:inline-flex"
+        className="hidden justify-self-start @2xl:inline-flex"
       >
         <PeriodChipBody c={c} showSchool={showSchool} />
       </Badge>
       <GradeRing mark={c.overallMark} />
+      <ChevronRight aria-hidden className="text-muted-foreground size-4" />
     </Link>
   );
 }

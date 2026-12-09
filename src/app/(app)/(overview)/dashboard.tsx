@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   Clock,
-  EyeOff,
   LayoutGrid,
   List,
   Percent,
@@ -281,11 +280,7 @@ function Summary({
           Summary
         </h2>
         <Card>
-          <EmptyState
-            icon={Percent}
-            title="No average yet"
-            className="py-6 lg:py-12"
-          >
+          <EmptyState icon={Percent} title="No average yet" className="py-6">
             Your term average appears here once a teacher posts a mark and you
             sync.
           </EmptyState>
@@ -358,8 +353,8 @@ function Privacy({ classes }: { classes: UserClass[] }) {
         Privacy
       </h2>
       <Card>
+        {/* No icon: a short note with one action, like Vercel's Alerts panel. */}
         <EmptyState
-          icon={EyeOff}
           className="py-6"
           title={
             classes.length === 0
