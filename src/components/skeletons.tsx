@@ -114,7 +114,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_max-content_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,320px)_minmax(0,1fr)_max-content_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >

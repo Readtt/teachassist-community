@@ -82,12 +82,12 @@ export default async function UpdatesPage() {
     <div className="mx-auto w-full max-w-[1400px] px-4 py-5 *:max-w-3xl sm:px-6 sm:py-6">
       {/* The top bar already names the page, like Vercel's Activity view. */}
       <h1 className="sr-only">What&apos;s new</h1>
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-7">
         {groups.map((group) => (
           <section key={group.heading} aria-labelledby={`h-${group.heading}`}>
             <h2
               id={`h-${group.heading}`}
-              className="mb-3 text-sm font-semibold"
+              className="mb-2 text-[17px] font-semibold tracking-tight"
             >
               {group.heading}
             </h2>
@@ -96,7 +96,7 @@ export default async function UpdatesPage() {
               {group.entries.map(({ icon: Icon, title, body, when }) => (
                 <li
                   key={title}
-                  className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-x-3 py-2.5"
+                  className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-x-3 py-2"
                 >
                   <span className="bg-secondary -my-0.5 flex size-6 items-center justify-center rounded-full border">
                     <Icon

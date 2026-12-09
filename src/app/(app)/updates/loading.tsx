@@ -7,12 +7,14 @@ export default function Loading() {
       aria-label="Loading updates"
       className="mx-auto w-full max-w-[1400px] px-4 py-5 *:max-w-3xl sm:px-6 sm:py-6"
     >
-      <Bone className="mb-3 h-3.5 w-28" />
+      <span className="mb-2 flex h-6 items-center">
+        <Bone className="h-4 w-32" />
+      </span>
       <div className="flex flex-col">
         {Array.from({ length: 4 }, (_, i) => (
           <div
             key={i}
-            className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-x-3 py-2.5"
+            className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-x-3 py-2"
           >
             <Bone className="-my-0.5 size-6 rounded-full" />
             <span className="flex h-5 items-center">
