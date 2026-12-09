@@ -232,7 +232,7 @@ export function RankingsSkeleton({
             <span>Mark distribution</span>
             <Bone className="w-40" />
           </div>
-          <div className="mt-6 grid grid-cols-[28px_1fr] gap-2 pr-2.5">
+          <div className="mt-6 grid grid-cols-[28px_1fr] gap-2">
             <span />
             <div>
               <div

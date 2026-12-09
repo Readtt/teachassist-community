@@ -62,8 +62,7 @@ export default function Distribution({
           The distribution appears once students here have a mark.
         </EmptyState>
       ) : (
-        // The right inset leaves room for the "100" label to centre on the last edge.
-        <div className="mt-6 grid grid-cols-[28px_1fr] gap-2 pr-2.5">
+        <div className="mt-6 grid grid-cols-[28px_1fr] gap-2">
           <div className="text-muted-foreground tabular relative h-44 text-[11px] sm:h-52">
             {ticks.map((t) => (
               <span
@@ -135,27 +134,25 @@ export default function Distribution({
                 ))}
               </ol>
             </div>
-            {/* Ticks sit on bucket edges (50, 55 … 100), the same scale the average line uses. */}
+            {/* Bars are equal-width buckets, so labels name each bucket rather than a linear scale. */}
             <div
               aria-hidden
               className="text-muted-foreground tabular relative mt-2 h-4 text-[11px]"
             >
-              {/* Every label is a bucket edge, from 0 at the origin to 100 at the end. */}
-              {[...buckets.map((b) => b.from), buckets.at(-1)!.to].map(
-                (edge, i) => (
-                  <span
-                    key={edge}
-                    className={cn(
-                      "absolute top-0 -translate-x-1/2",
-                      // Phones label 0, then every 10 points.
-                      i > 0 && i % 2 === 0 && "max-sm:invisible",
-                    )}
-                    style={{ left: `${(i / buckets.length) * 100}%` }}
-                  >
-                    {edge}
-                  </span>
-                ),
-              )}
+              {/* One scheme: each bar is labelled under its centre with where it starts. */}
+              {buckets.map((b, i) => (
+                <span
+                  key={b.from}
+                  className={cn(
+                    "absolute top-0 -translate-x-1/2",
+                    // Phones keep "<50" and every 10 points.
+                    i > 0 && i % 2 === 0 && "max-sm:invisible",
+                  )}
+                  style={{ left: `${((i + 0.5) / buckets.length) * 100}%` }}
+                >
+                  {i === 0 ? "<50" : b.from}
+                </span>
+              ))}
             </div>
           </div>
         </div>

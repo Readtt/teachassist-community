@@ -519,7 +519,11 @@ function AccountMenu({
         align={variant === "icon" ? "end" : "start"}
         side={variant === "icon" ? "bottom" : "top"}
         sideOffset={variant === "icon" ? 8 : 16}
-        className="w-64"
+        className={
+          variant === "icon"
+            ? "w-64"
+            : "w-(--radix-dropdown-menu-trigger-width) min-w-64"
+        }
       >
         <div className="px-2 pt-1.5 pb-2">
           <p className="tabular text-sm font-medium">{studentNumber}</p>

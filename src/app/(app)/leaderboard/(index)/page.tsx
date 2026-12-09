@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, School, SearchX } from "lucide-react";
+import { BookOpen, ChevronRight, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "~/components/empty-state";
@@ -123,8 +123,8 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
   );
 }
 
-// Search hits share a course name, so each row leads with the section code; the school,
-// enrolment and chevron group at the right edge, like Vercel's project rows.
+// Same anatomy as the class rows: course name on top, "code · school" below, and the
+// enrolment beside the chevron at the right edge.
 function ClassList({ rows }: { rows: Row[] }) {
   return (
     <Card className="divide-y overflow-hidden">
@@ -132,35 +132,17 @@ function ClassList({ rows }: { rows: Row[] }) {
         <Link
           key={r.key}
           href={leaderboardHref("class", r.code, r.school)}
-          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,1fr)_200px_112px_16px]"
+          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_auto_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset"
         >
           <CourseTile code={r.code} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">
-              <span className="font-mono">{r.code}</span>
-              <span className="md:hidden">
-                {" "}
-                · {schoolIdentifierToAcronym(r.school)}
-              </span>
-            </p>
+            <p className="truncate text-sm font-medium">{r.name ?? r.code}</p>
             <p className="text-muted-foreground truncate text-[13px]">
-              {r.name ?? r.code}
-              <span className="md:hidden">
-                {" "}
-                · {plural(r.students, "student", "students")}
-              </span>
+              <span className="font-mono">{r.code}</span> ·{" "}
+              {schoolIdentifierToAcronym(r.school)}
             </p>
           </div>
-          <p className="hidden min-w-0 items-center gap-1.5 text-[13px] md:flex">
-            <School
-              aria-hidden
-              className="text-muted-foreground size-3.5 shrink-0"
-            />
-            <span className="truncate">
-              {schoolIdentifierToAcronym(r.school)}
-            </span>
-          </p>
-          <span className="text-muted-foreground tabular hidden text-right text-[13px] md:block">
+          <span className="text-muted-foreground tabular text-right text-[13px]">
             {plural(r.students, "student", "students")}
           </span>
           <ChevronRight aria-hidden className="text-muted-foreground size-4" />
