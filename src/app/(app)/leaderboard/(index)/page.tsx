@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, SearchX } from "lucide-react";
+import { BookOpen, ChevronRight, SearchX, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "~/components/empty-state";
@@ -141,7 +141,15 @@ function ClassList({ rows }: { rows: Row[] }) {
               <span className="font-mono">{r.code}</span> ·{" "}
               {schoolIdentifierToAcronym(r.school)}
               {/* Phones fold the enrolment in here so the school name stays whole. */}
-              <span className="tabular sm:hidden"> · {r.students}</span>
+              <span className="tabular sm:hidden">
+                {" "}
+                ·{" "}
+                <Users
+                  aria-label="Students"
+                  className="-mt-0.5 inline size-3.5"
+                />{" "}
+                {r.students}
+              </span>
             </p>
           </div>
           <span className="text-muted-foreground tabular hidden text-right text-[13px] sm:block">
