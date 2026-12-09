@@ -391,6 +391,36 @@ function SyncCard({ showAction }: { showAction: boolean }) {
   );
 }
 
+// A quiet status footer, like Vercel's "Platform Status" row under its menu actions.
+function MenuSyncStatus() {
+  const { lastSyncedAt, isSyncing } = useSync();
+  const stale =
+    !lastSyncedAt ||
+    Date.now() - new Date(lastSyncedAt).getTime() > 7 * 86400000;
+  return (
+    <div className="text-muted-foreground flex h-8 items-center gap-2 px-2 text-xs">
+      <span
+        aria-hidden
+        className={cn(
+          "size-2 shrink-0 rounded-full",
+          isSyncing
+            ? "bg-brand animate-pulse"
+            : stale
+              ? "bg-warning"
+              : "bg-success",
+        )}
+      />
+      <span className="truncate">
+        {isSyncing
+          ? "Syncing grades…"
+          : lastSyncedAt
+            ? `Grades synced ${timeAgo(lastSyncedAt)}`
+            : "Grades never synced"}
+      </span>
+    </div>
+  );
+}
+
 function ThemeSwitch() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -489,11 +519,7 @@ function AccountMenu({
         align={variant === "icon" ? "end" : "start"}
         side={variant === "icon" ? "bottom" : "top"}
         sideOffset={variant === "icon" ? 8 : 16}
-        className={
-          variant === "icon"
-            ? "w-64"
-            : "w-(--radix-dropdown-menu-trigger-width)"
-        }
+        className="w-64"
       >
         <div className="px-2 pt-1.5 pb-2">
           <p className="tabular text-sm font-medium">{studentNumber}</p>
@@ -546,6 +572,8 @@ function AccountMenu({
           {loggingOut ? "Logging out…" : "Log out"}
           {loggingOut ? <Spinner /> : <LogOut aria-hidden />}
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <MenuSyncStatus />
       </DropdownMenuContent>
     </DropdownMenu>
   );

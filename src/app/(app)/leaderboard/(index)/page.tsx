@@ -123,8 +123,8 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
   );
 }
 
-// Search hits share a course name, so each row leads with the section code, then the
-// school in its own column and the enrolment at the right edge.
+// Search hits share a course name, so each row leads with the section code; the school,
+// enrolment and chevron group at the right edge, like Vercel's project rows.
 function ClassList({ rows }: { rows: Row[] }) {
   return (
     <Card className="divide-y overflow-hidden">
@@ -132,7 +132,7 @@ function ClassList({ rows }: { rows: Row[] }) {
         <Link
           key={r.key}
           href={leaderboardHref("class", r.code, r.school)}
-          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,280px)_minmax(0,1fr)_auto_16px]"
+          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset md:grid-cols-[32px_minmax(0,1fr)_200px_112px_16px]"
         >
           <CourseTile code={r.code} />
           <div className="min-w-0">

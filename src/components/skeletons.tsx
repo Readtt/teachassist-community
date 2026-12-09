@@ -110,7 +110,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,1fr)_200px_200px_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -128,7 +128,7 @@ export function ListSkeleton({
             </div>
           )}
           {columns && (
-            <Bone className="hidden h-6 w-36 justify-self-start rounded-full @2xl:block" />
+            <Bone className="hidden h-6 w-36 justify-self-end rounded-full @2xl:block" />
           )}
           {columns ? (
             <Bone className="size-5 justify-self-center rounded-full" />
@@ -232,7 +232,7 @@ export function RankingsSkeleton({
             <span>Mark distribution</span>
             <Bone className="w-40" />
           </div>
-          <div className="mt-6 grid grid-cols-[28px_1fr] gap-2">
+          <div className="mt-6 grid grid-cols-[28px_1fr] gap-2 pr-2.5">
             <span />
             <div>
               <div

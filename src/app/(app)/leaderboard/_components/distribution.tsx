@@ -62,7 +62,8 @@ export default function Distribution({
           The distribution appears once students here have a mark.
         </EmptyState>
       ) : (
-        <div className="mt-6 grid grid-cols-[28px_1fr] gap-2">
+        // The right inset leaves room for the "100" label to centre on the last edge.
+        <div className="mt-6 grid grid-cols-[28px_1fr] gap-2 pr-2.5">
           <div className="text-muted-foreground tabular relative h-44 text-[11px] sm:h-52">
             {ticks.map((t) => (
               <span
@@ -139,23 +140,21 @@ export default function Distribution({
               aria-hidden
               className="text-muted-foreground tabular relative mt-2 h-4 text-[11px]"
             >
-              {/* Every label is an edge; the first bar (under 50) has no 0 tick. */}
+              {/* Every label is a bucket edge, from 0 at the origin to 100 at the end. */}
               {[...buckets.map((b) => b.from), buckets.at(-1)!.to].map(
-                (edge, i) =>
-                  i > 0 && (
-                    <span
-                      key={edge}
-                      className={cn(
-                        "absolute top-0 -translate-x-1/2",
-                        // Phones label every 10 points; the last label tucks inside the card.
-                        i % 2 === 0 && "max-sm:invisible",
-                        i === buckets.length && "max-sm:-translate-x-full",
-                      )}
-                      style={{ left: `${(i / buckets.length) * 100}%` }}
-                    >
-                      {edge}
-                    </span>
-                  ),
+                (edge, i) => (
+                  <span
+                    key={edge}
+                    className={cn(
+                      "absolute top-0 -translate-x-1/2",
+                      // Phones label 0, then every 10 points.
+                      i > 0 && i % 2 === 0 && "max-sm:invisible",
+                    )}
+                    style={{ left: `${(i / buckets.length) * 100}%` }}
+                  >
+                    {edge}
+                  </span>
+                ),
               )}
             </div>
           </div>
