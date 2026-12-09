@@ -284,7 +284,7 @@ function Summary({
           <EmptyState
             icon={Percent}
             title="No average yet"
-            className="max-lg:py-8"
+            className="py-6 lg:py-12"
           >
             Your term average appears here once a teacher posts a mark and you
             sync.
@@ -360,7 +360,7 @@ function Privacy({ classes }: { classes: UserClass[] }) {
       <Card>
         <EmptyState
           icon={EyeOff}
-          className="py-7"
+          className="py-6"
           title={
             classes.length === 0
               ? "Anonymous by default"

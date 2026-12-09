@@ -21,14 +21,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center px-6 py-12 text-center",
+        // Panels without an action are informational, so they take less room.
+        "flex flex-col items-center px-6 text-center",
+        action ? "py-12" : "py-8",
         className,
       )}
     >
       <span className="bg-card flex size-10 items-center justify-center rounded-full border shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <Icon aria-hidden className="text-muted-foreground size-[18px]" />
       </span>
-      <Title className="mt-4 text-sm font-semibold">{title}</Title>
+      <Title className="mt-3 text-sm font-semibold">{title}</Title>
       {children && (
         <p className="text-muted-foreground mt-1 max-w-[38ch] text-[13px] text-balance">
           {children}
