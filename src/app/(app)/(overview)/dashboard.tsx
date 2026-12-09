@@ -54,6 +54,8 @@ export default function Dashboard({
     } catch {}
   }
 
+  // Name the school on each chip only when the classes span more than one school.
+  const multiSchool = new Set(classes.map((c) => c.schoolIdentifier)).size > 1;
   const q = query.trim().toLowerCase();
   const visible = useMemo(
     () =>
@@ -174,13 +176,23 @@ export default function Dashboard({
           ) : view === "grid" ? (
             <div className="grid gap-4 sm:grid-cols-2">
               {visible.map((c) => (
-                <ClassCard key={c.id} c={c} standing={standings[c.id]} />
+                <ClassCard
+                  key={c.id}
+                  c={c}
+                  standing={standings[c.id]}
+                  showSchool={multiSchool}
+                />
               ))}
             </div>
           ) : (
             <Card className="@container divide-y overflow-hidden">
               {visible.map((c) => (
-                <ClassRow key={c.id} c={c} standing={standings[c.id]} />
+                <ClassRow
+                  key={c.id}
+                  c={c}
+                  standing={standings[c.id]}
+                  showSchool={multiSchool}
+                />
               ))}
             </Card>
           )}

@@ -1,4 +1,4 @@
-import { School } from "lucide-react";
+import { Clock, School } from "lucide-react";
 import Link from "next/link";
 import { GradeRing } from "~/components/grade";
 import { Badge } from "~/components/ui/badge";
@@ -65,13 +65,35 @@ export function CourseTile({
   );
 }
 
+// The school is already in the top bar, so the chip names it only when the
+// student's classes span more than one school (night school, e-learning).
+function PeriodChipBody({
+  c,
+  showSchool,
+}: {
+  c: UserClass;
+  showSchool: boolean;
+}) {
+  return (
+    <>
+      {showSchool ? <School aria-hidden /> : <Clock aria-hidden />}
+      <span className="truncate">
+        {showSchool && `${schoolIdentifierToAcronym(c.schoolIdentifier)} · `}
+        Period {c.block}
+      </span>
+    </>
+  );
+}
+
 // Modelled on the Vercel project card: identity row, repo chip, last-commit line.
 export function ClassCard({
   c,
   standing,
+  showSchool = false,
 }: {
   c: UserClass;
   standing: Standing;
+  showSchool?: boolean;
 }) {
   return (
     <Link
@@ -89,10 +111,7 @@ export function ClassCard({
         <GradeRing mark={c.overallMark} />
       </div>
       <Badge variant="chip" className="max-w-full">
-        <School aria-hidden />
-        <span className="truncate">
-          {schoolIdentifierToAcronym(c.schoolIdentifier)} · Period {c.block}
-        </span>
+        <PeriodChipBody c={c} showSchool={showSchool} />
       </Badge>
       <div className="mt-auto">
         <MarkLines c={c} standing={standing} />
@@ -105,14 +124,16 @@ export function ClassCard({
 export function ClassRow({
   c,
   standing,
+  showSchool = false,
 }: {
   c: UserClass;
   standing: Standing;
+  showSchool?: boolean;
 }) {
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,1fr)_240px_200px_32px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,280px)_minmax(0,1fr)_auto_32px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
@@ -148,12 +169,9 @@ export function ClassRow({
       </div>
       <Badge
         variant="chip"
-        className="hidden max-w-full justify-self-start @2xl:inline-flex"
+        className="hidden max-w-full justify-self-end @2xl:inline-flex"
       >
-        <School aria-hidden />
-        <span className="truncate">
-          {schoolIdentifierToAcronym(c.schoolIdentifier)} · Period {c.block}
-        </span>
+        <PeriodChipBody c={c} showSchool={showSchool} />
       </Badge>
       <GradeRing mark={c.overallMark} />
     </Link>

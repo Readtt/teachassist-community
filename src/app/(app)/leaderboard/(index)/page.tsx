@@ -62,7 +62,14 @@ export default async function Page({
           // The same rows as Overview's list view: class, mark and rank, school, grade.
           <Card className="@container divide-y overflow-hidden">
             {classes.map((c) => (
-              <ClassRow key={c.id} c={c} standing={standings[c.id]} />
+              <ClassRow
+                key={c.id}
+                c={c}
+                standing={standings[c.id]}
+                showSchool={
+                  new Set(classes.map((k) => k.schoolIdentifier)).size > 1
+                }
+              />
             ))}
           </Card>
         )}
@@ -123,8 +130,8 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
   );
 }
 
-// Same anatomy as the class rows: course name on top, "code · school" below, and the
-// enrolment beside the chevron at the right edge.
+// Hits usually share a course name, so the line that tells them apart (section and
+// school) leads; the course name sits below and the enrolment beside the chevron.
 function ClassList({ rows }: { rows: Row[] }) {
   return (
     <Card className="divide-y overflow-hidden">
@@ -136,10 +143,12 @@ function ClassList({ rows }: { rows: Row[] }) {
         >
           <CourseTile code={r.code} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{r.name ?? r.code}</p>
-            <p className="text-muted-foreground truncate text-[13px]">
+            <p className="truncate text-sm font-medium">
               <span className="font-mono">{r.code}</span> ·{" "}
               {schoolIdentifierToAcronym(r.school)}
+            </p>
+            <p className="text-muted-foreground truncate text-[13px]">
+              {r.name ?? r.code}
               {/* Phones fold the enrolment in here so the school name stays whole. */}
               <span className="tabular sm:hidden">
                 {" "}
