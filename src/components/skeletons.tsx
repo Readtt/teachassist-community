@@ -80,14 +80,12 @@ export function OverviewSkeleton() {
                     <Bone className="w-36" />
                     <Bone className="mt-2 w-24" />
                   </div>
+                  <Bone className="h-6 w-20 rounded-full" />
                   <Bone className="size-8 rounded-full" />
                 </div>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <Bone className="w-16" />
-                    <Bone className="mt-2 w-32" />
-                  </div>
-                  <Bone className="h-6 w-20 rounded-full" />
+                <div>
+                  <Bone className="w-16" />
+                  <Bone className="mt-2 w-32" />
                 </div>
               </Card>
             ))}
@@ -154,8 +152,8 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,1fr)]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,200px)_minmax(0,1fr)_96px]",
 };
 
 const SCOPES = [
@@ -279,6 +277,7 @@ export function RankingsSkeleton({
           <span>Rank</span>
           <span>Mark</span>
           {mode !== "class" && <span>Class</span>}
+          <span />
           <span className="text-right">Synced</span>
         </div>
         <div className="divide-y">
@@ -305,6 +304,9 @@ export function RankingsSkeleton({
                   <Bone className="w-24" />
                 </div>
               )}
+              <div className="hidden md:block">
+                <Bone className="h-1.5 w-full max-w-[480px] rounded-full" />
+              </div>
               <Line
                 small
                 box={cn(

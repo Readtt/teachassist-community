@@ -82,17 +82,17 @@ export default async function UpdatesPage() {
     <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
       {/* The top bar already names the page, like Vercel's Activity view. */}
       <h1 className="sr-only">What&apos;s new</h1>
-      <div className="flex flex-col gap-7">
+      {/* Capped so each date stays near its entry, like Vercel's Activity log. */}
+      <div className="flex max-w-[880px] flex-col gap-7">
         {groups.map((group) => (
           <section key={group.heading} aria-labelledby={`h-${group.heading}`}>
             <h2
               id={`h-${group.heading}`}
-              className="mb-2 text-[17px] font-semibold tracking-tight"
+              className="mb-2 text-base font-semibold tracking-tight"
             >
               {group.heading}
             </h2>
-            {/* Unboxed rows across the full width with dates at the right edge, like
-                Vercel's Activity log; only the description is capped. */}
+            {/* Unboxed rows with the date on the title line, like Vercel's Activity log. */}
             <ol className="flex flex-col">
               {group.entries.map(({ icon: Icon, title, body, when }) => (
                 <li
@@ -109,7 +109,7 @@ export default async function UpdatesPage() {
                   <time className="text-muted-foreground tabular pl-4 text-[13px] leading-5 whitespace-nowrap">
                     {when}
                   </time>
-                  <p className="text-muted-foreground col-span-2 col-start-2 mt-0.5 max-w-[640px] text-[13px] leading-5 text-pretty">
+                  <p className="text-muted-foreground col-span-2 col-start-2 max-w-[640px] text-[13px] leading-5 text-pretty">
                     {body}
                   </p>
                 </li>

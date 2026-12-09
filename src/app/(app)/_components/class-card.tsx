@@ -108,18 +108,15 @@ export function ClassCard({
             <span className="font-mono">{c.code}</span> · {roomLabel(c.room)}
           </p>
         </div>
-        <GradeRing mark={c.overallMark} />
-      </div>
-      {/* Mark and rank lead the last row and the period chip trails the mark, so
-          every card has the same three bands and phones fit more per screen. */}
-      <div className="mt-auto flex items-start justify-between gap-3">
-        {/* Two lines tall even without a mark, so chips line up across cards. */}
-        <div className="min-h-[41px] min-w-0">
-          <MarkLines c={c} standing={standing} />
-        </div>
-        <Badge variant="chip" className="max-w-[55%] shrink-0">
+        {/* Trailing controls share the title row, like the status icon and menu
+            on Vercel's project cards, so the mark and rank get the full width. */}
+        <Badge variant="chip" className="max-w-[45%] shrink-0">
           <PeriodChipBody c={c} showSchool={showSchool} />
         </Badge>
+        <GradeRing mark={c.overallMark} />
+      </div>
+      <div className="mt-auto min-w-0">
+        <MarkLines c={c} standing={standing} />
       </div>
     </Link>
   );

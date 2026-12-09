@@ -14,12 +14,37 @@ type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 // Desktop tracks sized to their content. There is no Student column: almost every
 // row is anonymous, so a named student (and your You badge) follows the mark
 // instead. The class view also drops Class, which would repeat the header.
+// A mark bar takes the spare width, like the bars in Vercel Analytics' tables,
+// so no row has an empty band before Synced.
 const TRACKS = {
-  // Same Rank and Mark tracks in every scope; with no Class column, Synced
-  // fills the rest of the row and stays flush right, as on the other tabs.
-  class: "md:grid-cols-[64px_320px_minmax(0,1fr)]",
-  wide: "md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
+  class: "md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
+  wide: "md:grid-cols-[64px_320px_minmax(0,200px)_minmax(0,1fr)_96px]",
 };
+
+function MarkBar({
+  mark,
+  isMe,
+}: {
+  mark: string | number | null;
+  isMe: boolean;
+}) {
+  const pct = mark == null ? null : Number(mark);
+  return (
+    <div aria-hidden className="hidden items-center md:flex">
+      <span className="bg-secondary relative h-1.5 w-full max-w-[480px] overflow-hidden rounded-full">
+        {pct != null && Number.isFinite(pct) && (
+          <span
+            className={cn(
+              "absolute inset-y-0 left-0 rounded-full",
+              isMe ? "bg-brand" : "bg-foreground/25",
+            )}
+            style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+          />
+        )}
+      </span>
+    </div>
+  );
+}
 
 // Modelled on Vercel's Deployments list: dense rows, status dot, mono identifiers, time on the right.
 export default function LeaderboardTable({
@@ -76,6 +101,7 @@ export default function LeaderboardTable({
             <span role="columnheader">Rank</span>
             <span role="columnheader">Mark</span>
             {mode !== "class" && <span role="columnheader">Class</span>}
+            <span aria-hidden />
             <span role="columnheader" className="text-right">
               Synced
             </span>
@@ -202,6 +228,8 @@ export default function LeaderboardTable({
                       {mode === "global" && <> · {school}</>}
                     </p>
                   </div>
+
+                  <MarkBar mark={r.overallMark} isMe={isMe} />
 
                   <span
                     className={cn(

@@ -10,7 +10,7 @@ export default function Loading() {
       <span className="mb-2 flex h-6 items-center">
         <Bone className="h-4 w-32" />
       </span>
-      <div className="flex flex-col">
+      <div className="flex max-w-[880px] flex-col">
         {Array.from({ length: 4 }, (_, i) => (
           <div
             key={i}
@@ -23,7 +23,7 @@ export default function Loading() {
             <span className="flex h-5 items-center">
               <Bone className="w-10" />
             </span>
-            <span className="col-span-2 col-start-2 mt-0.5 flex h-5 max-w-[640px] items-center">
+            <span className="col-span-2 col-start-2 flex h-5 max-w-[640px] items-center">
               <Bone className="w-full" />
             </span>
           </div>
