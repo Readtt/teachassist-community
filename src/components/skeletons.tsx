@@ -148,8 +148,8 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_240px_minmax(0,1fr)_96px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_240px_200px_minmax(0,1fr)_96px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_96px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
 };
 
 const SCOPES = [
@@ -272,7 +272,6 @@ export function RankingsSkeleton({
         >
           <span>Rank</span>
           <span>Mark</span>
-          <span>Student</span>
           {mode !== "class" && <span>Class</span>}
           <span className="text-right">Synced</span>
         </div>
@@ -290,7 +289,7 @@ export function RankingsSkeleton({
               <Line
                 small
                 box={cn(
-                  "col-span-2 col-start-2 row-start-2 md:col-span-1 md:col-start-auto md:row-start-auto",
+                  "col-span-2 col-start-2 row-start-2 md:hidden",
                   mode === "class" && "max-md:hidden",
                 )}
                 className="w-32"

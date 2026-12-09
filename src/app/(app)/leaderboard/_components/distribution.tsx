@@ -155,8 +155,8 @@ export default function Distribution({
                   key={b.from}
                   className={cn(
                     "absolute top-0 -translate-x-1/2 whitespace-nowrap",
-                    // Phones label every other bar on one row (<50, 55, 65 … 95),
-                    // always including your range and dropping its neighbours.
+                    // Phones label every other bar on one even row that always
+                    // includes your range.
                     !phoneLabel(i, mine) && "max-sm:invisible",
                     i === mine && "text-foreground font-medium",
                   )}
@@ -181,11 +181,8 @@ function averageX(mark: number, count: number) {
 
 // The axis and "You" tag name each bucket by the whole marks it holds: <50, 75–79, 95–100.
 function phoneLabel(i: number, mine: number) {
-  if (mine >= 0 && mine % 2 === 1) {
-    if (i === mine) return true;
-    if (Math.abs(i - mine) === 1) return false;
-  }
-  return i % 2 === 0;
+  // Every other bar, phased so your own range is always one of the labels.
+  return (i - Math.max(mine, 0)) % 2 === 0;
 }
 
 function shortRange(b: Bucket) {

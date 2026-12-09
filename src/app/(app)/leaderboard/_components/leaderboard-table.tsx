@@ -11,11 +11,12 @@ import PaginationControls, { PastEnd } from "./pagination-controls";
 
 type Rankings = Awaited<ReturnType<typeof getRankingsData>>["data"]["rankings"];
 
-// Desktop tracks sized to their content. The class view drops the Class column:
-// every row would repeat the code the header already shows.
+// Desktop tracks sized to their content. There is no Student column: almost every
+// row is anonymous, so a named student (and your You badge) follows the mark
+// instead. The class view also drops Class, which would repeat the header.
 const TRACKS = {
-  class: "md:grid-cols-[64px_240px_minmax(0,1fr)_96px]",
-  wide: "md:grid-cols-[64px_240px_200px_minmax(0,1fr)_96px]",
+  class: "md:grid-cols-[64px_minmax(0,1fr)_96px]",
+  wide: "md:grid-cols-[64px_320px_minmax(0,1fr)_96px]",
 };
 
 // Modelled on Vercel's Deployments list: dense rows, status dot, mono identifiers, time on the right.
@@ -72,7 +73,6 @@ export default function LeaderboardTable({
           >
             <span role="columnheader">Rank</span>
             <span role="columnheader">Mark</span>
-            <span role="columnheader">Student</span>
             {mode !== "class" && <span role="columnheader">Class</span>}
             <span role="columnheader" className="text-right">
               Synced
@@ -132,12 +132,26 @@ export default function LeaderboardTable({
                           You
                         </Badge>
                       )}
+                      {r.studentId && (
+                        <span className="hidden font-mono text-[13px] font-normal md:inline">
+                          {r.studentId}
+                        </span>
+                      )}
+                      {isMe && (
+                        <Badge
+                          variant="solid"
+                          className="hidden md:inline-flex"
+                        >
+                          You
+                        </Badge>
+                      )}
                     </p>
                   </div>
 
                   <div
                     className={cn(
-                      "col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 md:col-span-1 md:col-start-auto md:row-start-auto md:gap-2.5 md:pl-0",
+                      // Phones only: desktop shows the student after the mark.
+                      "col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 md:hidden",
                       // Phones have nothing to show for an anonymous student in the class view.
                       mode === "class" && !r.studentId && "max-md:hidden",
                       // On phones the second line starts under the mark text, past the status dot.
@@ -151,11 +165,6 @@ export default function LeaderboardTable({
                     ) : (
                       // Anonymous cells stay blank so only your own row stands out.
                       <span className="sr-only">Anonymous student</span>
-                    )}
-                    {isMe && (
-                      <Badge variant="solid" className="hidden md:inline-flex">
-                        You
-                      </Badge>
                     )}
                     {/* Phones lead the second line with the class, so it starts
                         at the same spot in every row; a named student follows,
