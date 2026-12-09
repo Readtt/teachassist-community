@@ -82,7 +82,7 @@ export function OverviewSkeleton() {
                   </div>
                   <Bone className="size-8 rounded-full" />
                 </div>
-                <div className="flex items-end justify-between gap-3">
+                <div className="flex items-start justify-between gap-3">
                   <div>
                     <Bone className="w-16" />
                     <Bone className="mt-2 w-32" />
@@ -114,7 +114,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,280px)_minmax(0,1fr)_max-content_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_max-content_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -148,8 +148,8 @@ export function ListSkeleton({
 // The same tracks as LeaderboardTable; the class view has no Class column.
 const TABLE = {
   class:
-    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1.2fr)_minmax(0,1.4fr)_96px]",
-  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_96px]",
+    "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_200px_96px]",
+  wide: "grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[64px_minmax(0,1fr)_200px_minmax(0,1.4fr)_96px]",
 };
 
 const SCOPES = [
