@@ -132,7 +132,7 @@ function ClassList({ rows }: { rows: Row[] }) {
         <Link
           key={r.key}
           href={leaderboardHref("class", r.code, r.school)}
-          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_auto_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset"
+          className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_16px] items-center gap-x-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[32px_minmax(0,1fr)_auto_16px]"
         >
           <CourseTile code={r.code} />
           <div className="min-w-0">
@@ -140,9 +140,11 @@ function ClassList({ rows }: { rows: Row[] }) {
             <p className="text-muted-foreground truncate text-[13px]">
               <span className="font-mono">{r.code}</span> ·{" "}
               {schoolIdentifierToAcronym(r.school)}
+              {/* Phones fold the enrolment in here so the school name stays whole. */}
+              <span className="tabular sm:hidden"> · {r.students}</span>
             </p>
           </div>
-          <span className="text-muted-foreground tabular text-right text-[13px]">
+          <span className="text-muted-foreground tabular hidden text-right text-[13px] sm:block">
             {plural(r.students, "student", "students")}
           </span>
           <ChevronRight aria-hidden className="text-muted-foreground size-4" />

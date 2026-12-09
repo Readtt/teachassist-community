@@ -145,8 +145,8 @@ export default function Distribution({
                   key={b.from}
                   className={cn(
                     "absolute top-0 -translate-x-1/2",
-                    // Phones keep "<50" and every 10 points.
-                    i > 0 && i % 2 === 0 && "max-sm:invisible",
+                    // Phones label every other bar from the first: <50, 55, 65 … 95.
+                    i % 2 === 1 && "max-sm:invisible",
                   )}
                   style={{ left: `${((i + 0.5) / buckets.length) * 100}%` }}
                 >
