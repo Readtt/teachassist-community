@@ -110,11 +110,15 @@ export function ClassCard({
         </div>
         <GradeRing mark={c.overallMark} />
       </div>
-      <Badge variant="chip" className="max-w-full">
-        <PeriodChipBody c={c} showSchool={showSchool} />
-      </Badge>
-      <div className="mt-auto">
-        <MarkLines c={c} standing={standing} />
+      {/* Mark and rank lead the last row and the period chip trails it, so
+          every card has the same three bands and phones fit more per screen. */}
+      <div className="mt-auto flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <MarkLines c={c} standing={standing} />
+        </div>
+        <Badge variant="chip" className="max-w-[55%] shrink-0">
+          <PeriodChipBody c={c} showSchool={showSchool} />
+        </Badge>
       </div>
     </Link>
   );
@@ -133,7 +137,7 @@ export function ClassRow({
   return (
     <Link
       href={leaderboardHref("class", c.code, c.schoolIdentifier)}
-      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,280px)_240px_minmax(0,1fr)_32px]"
+      className="hover:bg-secondary/60 focus-visible:ring-ring grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,280px)_minmax(0,1fr)_max-content_32px]"
     >
       <CourseTile code={c.code} />
       <div className="min-w-0">
@@ -169,7 +173,7 @@ export function ClassRow({
       </div>
       <Badge
         variant="chip"
-        className="hidden max-w-full justify-self-start @2xl:inline-flex"
+        className="hidden justify-self-end @2xl:inline-flex"
       >
         <PeriodChipBody c={c} showSchool={showSchool} />
       </Badge>

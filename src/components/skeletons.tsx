@@ -82,9 +82,13 @@ export function OverviewSkeleton() {
                   </div>
                   <Bone className="size-8 rounded-full" />
                 </div>
-                <Bone className="h-6 w-40 rounded-full" />
-                <Bone className="w-16" />
-                <Bone className="w-32" />
+                <div className="flex items-end justify-between gap-3">
+                  <div>
+                    <Bone className="w-16" />
+                    <Bone className="mt-2 w-32" />
+                  </div>
+                  <Bone className="h-6 w-20 rounded-full" />
+                </div>
               </Card>
             ))}
           </div>
@@ -110,7 +114,7 @@ export function ListSkeleton({
           className={cn(
             "grid items-center gap-x-3 px-4 py-3",
             columns
-              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,280px)_240px_minmax(0,1fr)_32px]"
+              ? "grid-cols-[32px_minmax(0,1fr)_32px] @md:grid-cols-[32px_minmax(0,1.2fr)_minmax(0,1fr)_32px] @2xl:grid-cols-[32px_minmax(0,280px)_minmax(0,1fr)_max-content_32px]"
               : "grid-cols-[32px_minmax(0,1fr)_56px]",
           )}
         >
@@ -128,7 +132,7 @@ export function ListSkeleton({
             </div>
           )}
           {columns && (
-            <Bone className="hidden h-6 w-20 justify-self-start rounded-full @2xl:block" />
+            <Bone className="hidden h-6 w-20 justify-self-end rounded-full @2xl:block" />
           )}
           {columns ? (
             <Bone className="size-5 justify-self-center rounded-full" />
@@ -221,7 +225,10 @@ export function RankingsSkeleton({
               <p className="text-muted-foreground truncate text-[13px] font-medium">
                 {label}
               </p>
-              <Line box="mt-1 h-8" className="h-6 w-16" />
+              <Line
+                box="mt-1 h-9 md:h-10"
+                className="h-7 w-16 md:h-8 md:w-20"
+              />
               <Line box="mt-0.5 h-4" className="h-2.5 w-20" />
             </div>
           ))}

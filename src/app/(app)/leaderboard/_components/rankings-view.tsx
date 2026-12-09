@@ -179,7 +179,7 @@ export async function RankingsView({
               </dt>
               <dd
                 className={cn(
-                  "tabular mt-1 text-2xl font-semibold tracking-tight",
+                  "tabular mt-1 text-[28px] leading-9 font-semibold tracking-tight md:text-[32px] md:leading-10",
                   t.value === "—" && "text-subtle font-normal",
                 )}
               >
