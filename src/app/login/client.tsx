@@ -108,7 +108,7 @@ export default function Login({
         </a>
       </header>
 
-      <main className="flex flex-1 flex-col items-center px-6 pt-[8vh] pb-12 sm:pt-[12vh]">
+      <main className="flex flex-1 flex-col items-center px-6 pt-[6vh] pb-12 sm:pt-[8vh]">
         <div className="w-full max-w-[320px]">
           <h1 className="text-center text-[28px] leading-tight font-semibold tracking-tight sm:-mx-12 sm:text-[32px] sm:whitespace-nowrap">
             Log in to TA Community
@@ -120,7 +120,7 @@ export default function Login({
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
-              className="mt-8 flex flex-col gap-3"
+              className="mt-6 flex flex-col gap-3"
               noValidate
             >
               <FormField

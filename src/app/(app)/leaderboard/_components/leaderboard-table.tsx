@@ -164,7 +164,8 @@ export default function LeaderboardTable({
                     )}
                   >
                     {r.studentId ? (
-                      <span className="font-mono text-[13px]">
+                      // Same muted mono as the class code beside it.
+                      <span className="text-muted-foreground font-mono text-xs">
                         {r.studentId}
                       </span>
                     ) : (
