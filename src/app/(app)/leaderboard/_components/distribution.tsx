@@ -109,7 +109,15 @@ export default function Distribution({
                   >
                     {i === mine && (
                       <span
-                        className="bg-foreground text-background absolute left-1/2 z-10 -translate-x-1/2 rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap"
+                        className={cn(
+                          "bg-foreground text-background absolute z-10 rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap",
+                          // Edge buckets pin the tag to the plot so it never clips.
+                          i === buckets.length - 1
+                            ? "right-0"
+                            : i === 0
+                              ? "left-0"
+                              : "left-1/2 -translate-x-1/2",
+                        )}
                         style={{
                           bottom: `calc(${(b.count / top) * 100}% + 6px)`,
                         }}
@@ -180,7 +188,6 @@ function averageX(mark: number, count: number) {
   return (slot / count) * 100;
 }
 
-// The axis and "You" tag name each bucket by the whole marks it holds: <50, 75–79, 95–100.
 function phoneLabels(count: number, mine: number) {
   const shown = new Set<number>([0, count - 1]);
   const fits = (i: number) => ![...shown].some((j) => Math.abs(i - j) < 2);
@@ -189,12 +196,15 @@ function phoneLabels(count: number, mine: number) {
   return shown;
 }
 
+// The axis and "You" tag name each bucket by its edges, histogram style: <50, 75–80, 95–100.
+// Every bucket but the last stops just short of its upper edge.
 function shortRange(b: Bucket) {
-  return b.from === 0 ? "<50" : `${b.from}–${b.to === 100 ? 100 : b.to - 1}`;
+  return b.from === 0 ? "<50" : `${b.from}–${b.to}`;
 }
 
 function label(b: Bucket) {
-  return b.from === 0 ? "Below 50%" : `${b.from}–${b.to}%`;
+  if (b.from === 0) return "Below 50%";
+  return b.to === 100 ? `${b.from}% to 100%` : `${b.from}% to under ${b.to}%`;
 }
 
 function niceTicks(max: number) {

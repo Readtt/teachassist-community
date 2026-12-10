@@ -170,7 +170,7 @@ export default function Dashboard({
             <NoMatches query={query} />
           ) : view === "grid" ? (
             // Two-up only when the column itself has room (not at ~1024px beside the summary).
-            <div className="grid gap-4 @lg:grid-cols-2">
+            <div className="grid gap-4 @2xl:grid-cols-2">
               {visible.map((c) => (
                 <ClassCard
                   key={c.id}

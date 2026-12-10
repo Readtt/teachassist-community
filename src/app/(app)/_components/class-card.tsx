@@ -142,14 +142,14 @@ export function ClassRow({
         <p className="truncate text-sm font-medium">{c.name ?? c.code}</p>
         <p className="text-muted-foreground truncate text-[13px]">
           <span className="font-mono">{c.code}</span> · {roomLabel(c.room)}
-          {/* The period chip carries the school on wide lists only. */}
-          {showSchool && (
-            <span className="@2xl:hidden">
-              {" · "}
-              {schoolIdentifierToAcronym(c.schoolIdentifier)}
-            </span>
-          )}
         </p>
+        {/* The period chip names the school on wide lists only, so narrow
+            rows give it a line of its own that never truncates away. */}
+        {showSchool && (
+          <p className="text-muted-foreground text-[13px] @2xl:hidden">
+            {schoolIdentifierToAcronym(c.schoolIdentifier)}
+          </p>
+        )}
         {/* Narrow lists drop the middle column, so its mark and rank move under the name. */}
         <p className="text-muted-foreground mt-0.5 truncate text-[13px] @md:hidden">
           {c.overallMark == null ? (
@@ -159,10 +159,10 @@ export function ClassRow({
               <span className="text-foreground tabular font-medium">
                 {formatMark(c.overallMark)}
               </span>
-              {c.isMidterm && !c.isFinal && (
-                <Badge variant="warning" className="ml-1.5 align-[1px]">
-                  Midterm
-                </Badge>
+              {(c.isFinal || c.isMidterm) && (
+                <span className="ml-1.5 inline-block align-[1px]">
+                  <MarkKind isFinal={c.isFinal} isMidterm={c.isMidterm} />
+                </span>
               )}
               {standing && (
                 <>
