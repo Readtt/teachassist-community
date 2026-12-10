@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "~/server/auth";
+import { getSession } from "~/server/session";
 import { db } from "~/server/db";
 import { course } from "~/server/db/schema";
 import Login from "./client";
 
 export const metadata: Metadata = {
-  title: "Sign in | Teachassist Community",
+  title: "Log in",
   alternates: { canonical: "/login" },
 };
 
@@ -25,7 +24,7 @@ const getTrustedSchools = unstable_cache(
 );
 
 export default async function Page() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
   if (session) redirect("/");
 
   // A cache miss for this optional list should never prevent the form from rendering.

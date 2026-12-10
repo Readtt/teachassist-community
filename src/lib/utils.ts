@@ -6,6 +6,15 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+// Route params can arrive decoded already; a literal "%" must not throw.
+export function safeDecode(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export function getBaseURL() {
   return env.BETTER_AUTH_URL;
 }

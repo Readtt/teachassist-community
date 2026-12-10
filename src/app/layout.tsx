@@ -1,7 +1,7 @@
 import "~/styles/globals.css";
 
-import { type Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { type Metadata, type Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { Fragment } from "react";
 import { ThemeProvider } from "~/components/theme-provider";
@@ -11,11 +11,16 @@ import { env } from "~/env";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.BETTER_AUTH_URL),
-  title: "Teachassist Community",
+  title: {
+    default: "TA Community",
+    template: "%s | TA Community",
+  },
+  applicationName: "TA Community",
   description:
     "Track your grades, view class averages, and compare your performance with other students - all in one place.",
   icons: [
-    { rel: "icon", url: "/favicon.ico" },
+    { rel: "icon", url: "/favicon.ico", sizes: "any" },
+    { rel: "icon", url: "/icon.svg", type: "image/svg+xml" },
     { rel: "icon", url: "/favicon-16x16.png", sizes: "16x16" },
     { rel: "icon", url: "/favicon-32x32.png", sizes: "32x32" },
 
@@ -69,10 +74,17 @@ export const metadata: Metadata = {
   },
 };
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
+};
+
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 export default function RootLayout({
@@ -82,18 +94,19 @@ export default function RootLayout({
     <html
       lang="en-CA"
       suppressHydrationWarning
-      className={`${poppins.className}`}
+      className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body>
         <TooltipProvider>
           <ThemeProvider
             attribute="class"
-            defaultTheme="dark"
+            defaultTheme="system"
             enableSystem
             disableTransitionOnChange
           >
             <Fragment>
-              {children} <Toaster />
+              {children}
+              <Toaster />
               {env.NODE_ENV === "production" && (
                 <Script
                   async

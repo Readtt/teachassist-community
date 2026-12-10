@@ -1,23 +1,12 @@
 "use client";
 
-import * as React from "react";
-const NextThemesProvider = dynamic(
-  () => import("next-themes").then((e) => e.ThemeProvider),
-  {
-    ssr: false,
-  },
-);
+import { ThemeProvider as NextThemesProvider } from "next-themes";
+import type * as React from "react";
 
-import dynamic from "next/dynamic";
-import { MetaTheme } from "./meta-theme";
-
+// Rendered on the server too, so pages paint before JavaScript loads.
 export function ThemeProvider({
   children,
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
-  return (
-    <NextThemesProvider {...props}>
-      <MetaTheme /> {children}
-    </NextThemesProvider>
-  );
+  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
 }

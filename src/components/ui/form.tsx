@@ -3,6 +3,7 @@
 import * as React from "react"
 import type * as LabelPrimitive from "@radix-ui/react-label"
 import { Slot } from "@radix-ui/react-slot"
+import { CircleAlert } from "lucide-react"
 import {
   Controller,
   FormProvider,
@@ -150,6 +151,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
       className={cn("text-destructive text-sm", className)}
       {...props}
     >
+      {error && <CircleAlert aria-hidden className="mt-px size-4 shrink-0" />}
       {body}
     </p>
   )
