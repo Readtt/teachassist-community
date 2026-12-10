@@ -91,7 +91,7 @@ export default function Dashboard({
             aria-label="Search your classes"
             disabled={classes.length === 0}
             placeholder="Search classes…"
-            className="bg-card border-input placeholder:text-subtle focus-visible:ring-ring/25 focus-visible:border-foreground/40 disabled:hover:border-input h-10 w-full rounded-md border pr-12 pl-9 text-sm outline-none hover:border-[#c9c9c9] focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-60 dark:hover:border-[#454545] [&::-webkit-search-cancel-button]:hidden"
+            className="bg-card border-input placeholder:text-muted-foreground focus-visible:ring-ring/25 focus-visible:border-foreground/40 disabled:hover:border-input h-10 w-full rounded-md border pr-12 pl-9 text-sm outline-none hover:border-[#c9c9c9] focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-60 dark:hover:border-[#454545] [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
@@ -110,7 +110,7 @@ export default function Dashboard({
           )}
         </div>
         <div
-          role="radiogroup"
+          role="group"
           aria-label="Layout"
           className="bg-card hidden h-10 items-center gap-0.5 rounded-md border p-1 sm:flex"
         >
@@ -123,8 +123,7 @@ export default function Dashboard({
             <button
               key={value}
               type="button"
-              role="radio"
-              aria-checked={view === value}
+              aria-pressed={view === value}
               aria-label={label}
               disabled={classes.length === 0}
               onClick={() => changeView(value)}
@@ -235,7 +234,7 @@ function Summary({
   classes: UserClass[];
   standings: Standings;
 }) {
-  const { lastSyncedAt } = useSync();
+  const { lastSyncedAt, now } = useSync();
   const marked = classes.filter((c) => toMark(c.overallMark) != null);
   const average = marked.length
     ? marked.reduce((sum, c) => sum + toMark(c.overallMark)!, 0) / marked.length
@@ -309,7 +308,9 @@ function Summary({
               : "No marks posted yet"}
           </span>
           <span>
-            {lastSyncedAt ? `Synced ${timeAgo(lastSyncedAt)}` : "Never synced"}
+            {lastSyncedAt
+              ? `Synced ${timeAgo(lastSyncedAt, now)}`
+              : "Never synced"}
           </span>
         </div>
         <div

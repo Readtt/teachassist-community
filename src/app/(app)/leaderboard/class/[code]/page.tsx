@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { safeDecode } from "~/lib/utils";
 import { RankingsView } from "../../_components/rankings-view";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export async function generateMetadata({
   params: Promise<{ code: string }>;
 }): Promise<Metadata> {
   const { code } = await params;
-  return { title: `${decodeURIComponent(code)} leaderboard` };
+  return { title: `${safeDecode(code)} leaderboard` };
 }
 
 export default function Page(props: {

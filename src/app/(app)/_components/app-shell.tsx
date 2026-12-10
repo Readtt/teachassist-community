@@ -41,6 +41,7 @@ import {
   classCodeToGlobalCode,
   cn,
   schoolIdentifierToAcronym,
+  safeDecode,
 } from "~/lib/utils";
 import { useSync } from "./sync";
 
@@ -75,7 +76,7 @@ function getCrumbs(pathname: string) {
   if (pathname === "/leaderboard")
     return { title: "Leaderboard", parent: null };
   const [, , mode, raw] = pathname.split("/");
-  const code = decodeURIComponent(raw ?? "");
+  const code = safeDecode(raw ?? "");
   // School and district views rank the whole course, so name the course, not the section.
   const title = mode === "class" ? code : classCodeToGlobalCode(code);
   return {
@@ -341,7 +342,7 @@ function FindInput({ onSearch }: { onSearch?: () => void }) {
         type="search"
         aria-label="Find a class"
         placeholder="Find a class…"
-        className="bg-card border-input placeholder:text-subtle focus-visible:ring-ring/25 focus-visible:border-foreground/40 h-8 w-full rounded-md border pr-8 pl-8 text-[13px] outline-none focus-visible:ring-[3px] [&::-webkit-search-cancel-button]:hidden"
+        className="bg-card border-input placeholder:text-muted-foreground focus-visible:ring-ring/25 focus-visible:border-foreground/40 h-8 w-full rounded-md border pr-8 pl-8 text-[13px] outline-none focus-visible:ring-[3px] [&::-webkit-search-cancel-button]:hidden"
       />
       <kbd className="text-muted-foreground bg-secondary pointer-events-none absolute top-1/2 right-1.5 hidden h-5 -translate-y-1/2 items-center rounded border px-1.5 font-sans text-[11px] lg:inline-flex">
         /

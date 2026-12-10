@@ -91,7 +91,7 @@ export default function Search() {
             handleChange("");
           }
         }}
-        className="bg-card border-input placeholder:text-subtle focus-visible:ring-ring/25 focus-visible:border-foreground/40 h-10 w-full rounded-md border pr-14 pl-9 text-sm outline-none hover:border-[#c9c9c9] focus-visible:ring-[3px] dark:hover:border-[#454545] [&::-webkit-search-cancel-button]:hidden"
+        className="bg-card border-input placeholder:text-muted-foreground focus-visible:ring-ring/25 focus-visible:border-foreground/40 h-10 w-full rounded-md border pr-14 pl-9 text-sm outline-none hover:border-[#c9c9c9] focus-visible:ring-[3px] dark:hover:border-[#454545] [&::-webkit-search-cancel-button]:hidden"
       />
       {query && (
         <button

@@ -142,6 +142,13 @@ export function ClassRow({
         <p className="truncate text-sm font-medium">{c.name ?? c.code}</p>
         <p className="text-muted-foreground truncate text-[13px]">
           <span className="font-mono">{c.code}</span> · {roomLabel(c.room)}
+          {/* The period chip carries the school on wide lists only. */}
+          {showSchool && (
+            <span className="@2xl:hidden">
+              {" · "}
+              {schoolIdentifierToAcronym(c.schoolIdentifier)}
+            </span>
+          )}
         </p>
         {/* Narrow lists drop the middle column, so its mark and rank move under the name. */}
         <p className="text-muted-foreground mt-0.5 truncate text-[13px] @md:hidden">

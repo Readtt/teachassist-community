@@ -141,7 +141,7 @@ export default function LeaderboardTable({
                   </span>
 
                   <div role="cell" className="min-w-0">
-                    <p className="flex items-center gap-2 text-sm font-medium">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
                       {r.overallMark == null ? (
                         // Indented past the status dot, so it starts where marks do.
                         <span className="text-muted-foreground pl-[18px] font-normal">
@@ -165,7 +165,8 @@ export default function LeaderboardTable({
                         </Badge>
                       )}
                       {r.studentId && (
-                        <span className="text-muted-foreground hidden font-mono text-[13px] font-normal md:inline">
+                        // Phones show the number on the second line; screen readers read it here.
+                        <span className="text-muted-foreground font-mono text-[13px] font-normal max-md:sr-only">
                           {r.studentId}
                         </span>
                       )}
@@ -181,9 +182,9 @@ export default function LeaderboardTable({
                   </div>
 
                   <div
-                    role="cell"
+                    aria-hidden
                     className={cn(
-                      // Phones only: desktop shows the student after the mark.
+                      // Phones only, and visual only: the Mark and Class cells carry this for screen readers.
                       "col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 md:hidden",
                       // Phones have nothing to show for an anonymous student in the class view.
                       mode === "class" && !r.studentId && "max-md:hidden",
@@ -196,10 +197,7 @@ export default function LeaderboardTable({
                       <span className="text-muted-foreground font-mono text-xs">
                         {r.studentId}
                       </span>
-                    ) : (
-                      // Anonymous cells stay blank so only your own row stands out.
-                      <span className="sr-only">Anonymous student</span>
-                    )}
+                    ) : null}
                     {/* Phones lead the second line with the class, so it starts
                         at the same spot in every row; a named student follows,
                         and the anonymous mask is left out. */}
@@ -224,8 +222,9 @@ export default function LeaderboardTable({
                   <div
                     role="cell"
                     className={cn(
-                      "hidden min-w-0",
-                      mode !== "class" && "md:block",
+                      "min-w-0",
+                      // Phones show the class on the second line instead.
+                      mode === "class" ? "hidden" : "max-md:sr-only",
                     )}
                   >
                     {/* One line in every scope, so rows keep one height. */}

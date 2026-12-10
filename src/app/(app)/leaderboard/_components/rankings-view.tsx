@@ -8,6 +8,7 @@ import {
   classCodeToGlobalCode,
   cn,
   schoolIdentifierToAcronym,
+  safeDecode,
 } from "~/lib/utils";
 import { getRankingsData } from "~/server/queries";
 import { CourseTile } from "../../_components/class-card";
@@ -40,7 +41,7 @@ export async function RankingsView({
     await Promise.all([params, searchParams]);
   const school = Array.isArray(schoolParam) ? schoolParam[0] : schoolParam;
   if (!school) redirect("/leaderboard");
-  const code = decodeURIComponent(rawCode);
+  const code = safeDecode(rawCode);
   const page = leaderboardPage(pageParam);
 
   const { data } = await getRankingsData({
