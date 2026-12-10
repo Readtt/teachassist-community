@@ -33,8 +33,8 @@ const groups: { heading: string; entries: Entry[] }[] = [
       },
       {
         icon: Moon,
-        title: "Marks sync every night",
-        body: "Your grades now update automatically overnight, so leaderboards stay current even if you don't sign in.",
+        title: "Automatic background syncs",
+        body: "A nightly job now refreshes accounts that haven't synced in a while, so leaderboards stay current even if you don't sign in.",
         when: "Dec 8",
       },
       {

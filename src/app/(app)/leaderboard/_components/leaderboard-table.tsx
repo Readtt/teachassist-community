@@ -92,11 +92,12 @@ export default function LeaderboardTable({
           </EmptyState>
         </Card>
       ) : (
-        <Card className="overflow-hidden">
+        <Card role="table" aria-label={title} className="overflow-hidden">
           <div
             role="row"
             className={cn(
-              "text-muted-foreground bg-background/60 hidden gap-4 border-b px-4 py-2 text-xs font-medium md:grid",
+              // Phones hide the header visually but keep it for screen readers.
+              "text-muted-foreground bg-background/60 grid gap-4 border-b px-4 py-2 text-xs font-medium max-md:sr-only",
               tracks,
             )}
           >
@@ -108,7 +109,7 @@ export default function LeaderboardTable({
               Synced
             </span>
           </div>
-          <ol role="list" className="divide-y">
+          <div role="rowgroup" className="divide-y">
             {data.map((r) => {
               const isMe = r.isMe;
               // On phones the class column is hidden, so the second line says where the mark is from.
@@ -116,7 +117,8 @@ export default function LeaderboardTable({
                 r.schoolIdentifier ?? "",
               );
               return (
-                <li
+                <div
+                  role="row"
                   key={r.id}
                   className={cn(
                     "relative grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2.5 md:gap-x-4 md:py-3",
@@ -130,7 +132,7 @@ export default function LeaderboardTable({
                       className="bg-brand absolute inset-y-0 left-0 w-0.5"
                     />
                   )}
-                  <span className="tabular text-sm font-semibold">
+                  <span role="cell" className="tabular text-sm font-semibold">
                     {r.overallMark == null ? (
                       <span className="text-subtle">—</span>
                     ) : (
@@ -138,7 +140,7 @@ export default function LeaderboardTable({
                     )}
                   </span>
 
-                  <div className="min-w-0">
+                  <div role="cell" className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-medium">
                       {r.overallMark == null ? (
                         // Indented past the status dot, so it starts where marks do.
@@ -179,6 +181,7 @@ export default function LeaderboardTable({
                   </div>
 
                   <div
+                    role="cell"
                     className={cn(
                       // Phones only: desktop shows the student after the mark.
                       "col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 md:hidden",
@@ -219,6 +222,7 @@ export default function LeaderboardTable({
                   </div>
 
                   <div
+                    role="cell"
                     className={cn(
                       "hidden min-w-0",
                       mode !== "class" && "md:block",
@@ -234,16 +238,17 @@ export default function LeaderboardTable({
                   <MarkBar mark={r.overallMark} isMe={isMe} />
 
                   <span
+                    role="cell"
                     className={cn(
                       "text-muted-foreground tabular col-start-3 row-start-1 text-right text-[13px] md:col-start-auto md:row-start-auto",
                     )}
                   >
                     {timeAgo(r.lastSyncedAt, now)}
                   </span>
-                </li>
+                </div>
               );
             })}
-          </ol>
+          </div>
         </Card>
       )}
 

@@ -132,7 +132,6 @@ export default function Login({
                       <Input
                         autoComplete="username"
                         inputMode="numeric"
-                        maxLength={9}
                         placeholder="Student number"
                         className="h-12 text-base sm:text-[15px]"
                         // A rejected sign-in gets one form-level message, so only
@@ -209,7 +208,8 @@ export default function Login({
           <p className="text-muted-foreground mt-6 text-center text-[13px] leading-5">
             New here? Signing in creates your account.
             <br />
-            Your password is only used to sync your marks.
+            This independent app signs in to Teachassist for you and stores your
+            encrypted password for future grade syncs.
           </p>
         </div>
       </main>

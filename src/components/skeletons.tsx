@@ -69,9 +69,9 @@ export function OverviewSkeleton() {
             </Card>
           </div>
         </div>
-        <div className="order-1 lg:order-2">
+        <div className="@container order-1 min-w-0 lg:order-2">
           <Bone className="mb-3 h-3.5 w-16" />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @lg:grid-cols-2">
             {Array.from({ length: 4 }, (_, i) => (
               <Card key={i} className="flex flex-col gap-3 p-4">
                 <div className="flex items-center gap-3">

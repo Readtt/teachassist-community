@@ -74,7 +74,7 @@ export default function PaginationControls({
       </p>
       {maxPages > 1 && (
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground tabular hidden text-[13px] sm:inline">
+          <span className="text-muted-foreground tabular text-[13px] sm:hidden">
             Page {currentPage} of {maxPages}
           </span>
           <Link
@@ -88,6 +88,36 @@ export default function PaginationControls({
           >
             <ChevronLeft />
           </Link>
+          {/* First, last and nearby pages, as on main, so long lists don't need
+              one click per page. */}
+          <div className="hidden items-center gap-1 sm:flex">
+            {pageList(currentPage, maxPages).map((p, i) =>
+              p === null ? (
+                <span
+                  key={`gap-${i}`}
+                  aria-hidden
+                  className="text-muted-foreground w-6 text-center text-[13px]"
+                >
+                  …
+                </span>
+              ) : (
+                <Link
+                  key={p}
+                  href={href(p)}
+                  aria-label={`Page ${p}`}
+                  aria-current={p === currentPage ? "page" : undefined}
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "sm" }),
+                    "tabular h-8 min-w-8 px-2 text-[13px]",
+                    p === currentPage &&
+                      "bg-card text-foreground border shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+                  )}
+                >
+                  {p}
+                </Link>
+              ),
+            )}
+          </div>
           <Link
             href={hasNext ? href(currentPage + 1) : "#"}
             aria-disabled={!hasNext}
@@ -103,4 +133,18 @@ export default function PaginationControls({
       )}
     </nav>
   );
+}
+
+// 1 … 4 5 6 … 12: the ends plus the pages either side of the current one.
+function pageList(current: number, max: number): (number | null)[] {
+  const pages = new Set([1, max, current - 1, current, current + 1]);
+  const sorted = [...pages]
+    .filter((p) => p >= 1 && p <= max)
+    .sort((a, b) => a - b);
+  const out: (number | null)[] = [];
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i - 1]! > 1) out.push(null);
+    out.push(p);
+  });
+  return out;
 }

@@ -16,6 +16,7 @@ import { syncTAFromClient } from "../actions";
 
 type SyncState = {
   lastSyncedAt: string | null;
+  now: number;
   isSyncing: boolean;
   cooldown: string | null;
   sync: () => void;
@@ -25,18 +26,23 @@ const SyncContext = createContext<SyncState | null>(null);
 
 export function SyncProvider({
   lastSyncedAt,
+  serverNow,
   children,
 }: {
   lastSyncedAt: string | null;
+  serverNow: number;
   children: ReactNode;
 }) {
   const router = useRouter();
   const [isSyncing, setIsSyncing] = useState(false);
   const [, startTransition] = useTransition();
-  const [now, setNow] = useState(() => Date.now());
+  // Start from the server's clock so the first client render matches the HTML,
+  // then switch to the browser's clock once hydrated.
+  const [now, setNow] = useState(serverNow);
 
   // Keep "Synced 3m ago" and the cooldown countdown current without a reload.
   useEffect(() => {
+    setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
@@ -88,7 +94,9 @@ export function SyncProvider({
   }, [isSyncing, router]);
 
   return (
-    <SyncContext.Provider value={{ lastSyncedAt, isSyncing, cooldown, sync }}>
+    <SyncContext.Provider
+      value={{ lastSyncedAt, now, isSyncing, cooldown, sync }}
+    >
       {children}
     </SyncContext.Provider>
   );

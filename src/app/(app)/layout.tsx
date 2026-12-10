@@ -27,7 +27,10 @@ export default async function AppLayout({
     [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
   return (
-    <SyncProvider lastSyncedAt={lastSyncedAt?.toISOString() ?? null}>
+    <SyncProvider
+      lastSyncedAt={lastSyncedAt?.toISOString() ?? null}
+      serverNow={Date.now()}
+    >
       <AppShell studentNumber={session.user.name} school={school}>
         {children}
       </AppShell>

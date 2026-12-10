@@ -50,7 +50,10 @@ export async function searchClasses(q: string, page = 1, limit = 10) {
   const results = await db
     .select({
       code: course.code,
-      name: sql<string | null>`max(${course.name})`,
+      // Prefer a name that matched the query, so the row shows why it matched.
+      name: sql<
+        string | null
+      >`coalesce(max(${course.name}) filter (where ${course.name} ILIKE ${pattern}), max(${course.name}))`,
       schoolIdentifier: course.schoolIdentifier,
       students: sql<number>`count(distinct ${course.userId})::int`,
     })

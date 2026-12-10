@@ -26,6 +26,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Avatar, LogoMark } from "~/components/brand";
 import { Button } from "~/components/ui/button";
+import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -98,6 +99,15 @@ export function AppShell({
 
   // Close the mobile menu once navigation lands.
   useEffect(() => setMobileOpen(false), [pathname]);
+
+  // The drawer is hidden from lg up, so close it there too; otherwise its focus
+  // trap would keep blocking the desktop page after a resize.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => mq.matches && setMobileOpen(false);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   return (
     <div className="bg-background min-h-svh lg:grid lg:grid-cols-[240px_1fr]">
@@ -189,6 +199,7 @@ export function AppShell({
                   <SidebarContents
                     studentNumber={studentNumber}
                     pathname={pathname}
+                    onSearch={() => setMobileOpen(false)}
                   />
                 </DialogPrimitive.Content>
               </DialogPrimitive.Portal>
@@ -207,9 +218,12 @@ export function AppShell({
 function SidebarContents({
   studentNumber,
   pathname,
+  onSearch,
 }: {
   studentNumber: string;
   pathname: string;
+  // A search can stay on /leaderboard and only change the query, so the drawer closes here.
+  onSearch?: () => void;
 }) {
   return (
     <>
@@ -227,7 +241,7 @@ function SidebarContents({
       </div>
 
       <div className="px-3 pb-2">
-        <FindInput />
+        <FindInput onSearch={onSearch} />
       </div>
 
       <nav
@@ -281,7 +295,7 @@ function SidebarContents({
   );
 }
 
-function FindInput() {
+function FindInput({ onSearch }: { onSearch?: () => void }) {
   const router = useRouter();
   const ref = useRef<HTMLInputElement>(null);
 
@@ -314,6 +328,7 @@ function FindInput() {
           q ? `/leaderboard?q=${encodeURIComponent(q)}` : "/leaderboard",
         );
         ref.current?.blur();
+        onSearch?.();
       }}
       className="relative"
     >
@@ -338,10 +353,9 @@ function FindInput() {
 // Sync status for every page. The Overview toolbar owns the Sync button there, so the card
 // only offers one elsewhere, and only once Teachassist's 12-hour limit allows another sync.
 function SyncCard({ showAction }: { showAction: boolean }) {
-  const { lastSyncedAt, isSyncing, cooldown, sync } = useSync();
+  const { lastSyncedAt, now, isSyncing, cooldown, sync } = useSync();
   const stale =
-    !lastSyncedAt ||
-    Date.now() - new Date(lastSyncedAt).getTime() > 7 * 86400000;
+    !lastSyncedAt || now - new Date(lastSyncedAt).getTime() > 7 * 86400000;
 
   return (
     <div className="bg-card rounded-lg border p-3">
@@ -369,7 +383,7 @@ function SyncCard({ showAction }: { showAction: boolean }) {
         {isSyncing
           ? "Talking to Teachassist…"
           : lastSyncedAt
-            ? `Last synced ${timeAgo(lastSyncedAt)}`
+            ? `Last synced ${timeAgo(lastSyncedAt, now)}`
             : "Never synced"}
       </p>
       {!isSyncing && cooldown && (
@@ -393,10 +407,9 @@ function SyncCard({ showAction }: { showAction: boolean }) {
 
 // A quiet status footer, like Vercel's "Platform Status" row under its menu actions.
 function MenuSyncStatus() {
-  const { lastSyncedAt, isSyncing } = useSync();
+  const { lastSyncedAt, now, isSyncing } = useSync();
   const stale =
-    !lastSyncedAt ||
-    Date.now() - new Date(lastSyncedAt).getTime() > 7 * 86400000;
+    !lastSyncedAt || now - new Date(lastSyncedAt).getTime() > 7 * 86400000;
   return (
     <div className="text-muted-foreground flex h-8 items-center gap-2 px-2 text-xs">
       <span
@@ -414,7 +427,7 @@ function MenuSyncStatus() {
         {isSyncing
           ? "Syncing grades…"
           : lastSyncedAt
-            ? `Grades synced ${timeAgo(lastSyncedAt)}`
+            ? `Grades synced ${timeAgo(lastSyncedAt, now)}`
             : "Grades never synced"}
       </span>
     </div>
@@ -432,34 +445,35 @@ function ThemeSwitch() {
     { value: "dark", label: "Dark", icon: Moon },
   ] as const;
 
+  // Real menu radio items, so arrow keys reach them like every other menu row.
   return (
-    <div
-      role="radiogroup"
+    <DropdownMenuPrimitive.RadioGroup
       aria-label="Theme"
+      value={mounted ? theme : undefined}
+      onValueChange={setTheme}
       className="flex items-center rounded-full border p-0.5"
     >
       {options.map(({ value, label, icon: Icon }) => {
         const checked = mounted && theme === value;
         return (
-          <button
+          <DropdownMenuPrimitive.RadioItem
             key={value}
-            type="button"
-            role="radio"
-            aria-checked={checked}
+            value={value}
             aria-label={label}
-            onClick={() => setTheme(value)}
+            // Keep the menu open so the change can be seen.
+            onSelect={(e) => e.preventDefault()}
             className={cn(
-              "focus-visible:ring-ring flex size-6 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2",
+              "data-[highlighted]:ring-ring flex size-6 cursor-pointer items-center justify-center rounded-full outline-none data-[highlighted]:ring-2",
               checked
                 ? "bg-accent text-foreground ring-border-strong ring-1"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Icon aria-hidden className="size-3.5" />
-          </button>
+          </DropdownMenuPrimitive.RadioItem>
         );
       })}
-    </div>
+    </DropdownMenuPrimitive.RadioGroup>
   );
 }
 

@@ -150,7 +150,7 @@ export default function Dashboard({
 
         <section
           aria-labelledby="classes-heading"
-          className="order-1 min-w-0 lg:order-2"
+          className="@container order-1 min-w-0 lg:order-2"
         >
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="classes-heading" className="text-sm font-semibold">
@@ -170,7 +170,8 @@ export default function Dashboard({
           ) : visible.length === 0 ? (
             <NoMatches query={query} />
           ) : view === "grid" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            // Two-up only when the column itself has room (not at ~1024px beside the summary).
+            <div className="grid gap-4 @lg:grid-cols-2">
               {visible.map((c) => (
                 <ClassCard
                   key={c.id}

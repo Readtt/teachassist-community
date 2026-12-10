@@ -23,6 +23,14 @@ export default function AnonymousSwitch({
   const [checked, setChecked] = useState(studentAnonymity);
   const [isPending, startTransition] = useTransition();
 
+  // Follow the server's value when it changes (another tab, a later page), unless
+  // our own optimistic change is still in flight.
+  const [serverValue, setServerValue] = useState(studentAnonymity);
+  if (studentAnonymity !== serverValue) {
+    setServerValue(studentAnonymity);
+    if (!isPending) setChecked(studentAnonymity);
+  }
+
   // Flip immediately, then roll back if the server refuses.
   const handleToggle = (next: boolean) => {
     setChecked(next);
